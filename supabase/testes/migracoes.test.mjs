@@ -458,5 +458,43 @@ await teste("embaixador não publica; só autor e Admin apagam", async () => {
   assert.equal(a.affectedRows, 1);
 });
 
+// ---------------------------------------------------------------------------
+// Tarefas
+// ---------------------------------------------------------------------------
+
+const criarTarefa = (quem, titulo, responsaveis = []) =>
+  como(quem, async () => (await linhas("select public.criar_tarefa(titulo => $1, responsaveis => $2) as id", [titulo, responsaveis]))[0].id, { manter: true });
+const vejoTarefa = async (quem, id) => (await como(quem, () => linhas("select id from public.tarefas where id = $1", [id]))).length === 1;
+
+await teste("embaixador cria tarefa só para si", async () => {
+  ids.tarefaPropria = await criarTarefa(ids.emb, "Ler o material");
+  const [r] = await linhas("select usuario_id from public.tarefas_responsaveis where tarefa_id = $1", [ids.tarefaPropria]);
+  assert.equal(r.usuario_id, ids.emb);
+  await falha(() => criarTarefa(ids.emb, "Para o colega", [ids.coord]), /grupo que coordena/);
+});
+
+await teste("coordenador passa tarefa para o seu grupo, não para outro", async () => {
+  ids.tarefaCoord = await criarTarefa(ids.coord, "Trazer convidados", [ids.emb]);
+  await falha(() => criarTarefa(ids.coord, "Para Pomerode", [ids.pom]), /grupo que coordena/);
+  assert.equal(await vejoTarefa(ids.emb, ids.tarefaCoord), true);
+  assert.equal(await vejoTarefa(ids.pom, ids.tarefaCoord), false);
+  assert.equal(await vejoTarefa(ids.coord, ids.tarefaPropria), false);
+});
+
+await teste("Admin passa tarefa para qualquer pessoa", async () => {
+  const id = await criarTarefa(ids.admin, "Enviar fotos", [ids.pom, ids.emb]);
+  assert.equal(await vejoTarefa(ids.pom, id), true);
+});
+
+await teste("responsável comenta e conclui só a própria", async () => {
+  await como(ids.emb, () => db.query("select public.atualizar_minha_tarefa($1, true, 'Feito')", [ids.tarefaCoord]), { manter: true });
+  const [r] = await linhas("select comentario, concluida_em is not null as ok from public.tarefas_responsaveis where tarefa_id = $1", [ids.tarefaCoord]);
+  assert.deepEqual(r, { comentario: "Feito", ok: true });
+  await falha(() => como(ids.pom, () => db.query("select public.atualizar_minha_tarefa($1, true, null)", [ids.tarefaCoord])), /não encontrada/);
+  await falha(() => como(ids.emb, () => db.query("update public.tarefas_responsaveis set comentario = 'x'")), /permission denied/);
+  const edit = await como(ids.emb, () => db.query("update public.tarefas set titulo = 'Outro' where id = $1", [ids.tarefaCoord]));
+  assert.equal(edit.affectedRows, 0);
+});
+
 console.log(`\n${total - falhas} de ${total} testes passaram.`);
 if (falhas) process.exit(1);
