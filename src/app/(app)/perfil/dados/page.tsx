@@ -13,7 +13,7 @@ export default async function MeusDados() {
 
   const supabase = await criarClienteSupabase();
   const [{ data: perfil }, { data: contato }] = await Promise.all([
-    supabase.from("perfis").select("nome, foto_url, instituicao, helice, cidade").eq("id", sessao.usuario).maybeSingle(),
+    supabase.from("perfis").select("nome, foto_url, instituicao, helice, cidade, instagram, linkedin").eq("id", sessao.usuario).maybeSingle(),
     supabase.from("perfis_contato").select("email, telefone, nascimento").eq("usuario_id", sessao.usuario).maybeSingle(),
   ]);
 
@@ -29,6 +29,8 @@ export default async function MeusDados() {
         helice: perfil?.helice ?? "",
         cidade: perfil?.cidade ?? "",
         telefone: contato?.telefone ?? "",
+        instagram: perfil?.instagram ?? "",
+        linkedin: perfil?.linkedin ?? "",
       }}
     />
   );

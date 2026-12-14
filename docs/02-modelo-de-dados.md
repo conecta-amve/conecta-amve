@@ -6,7 +6,7 @@ Desenho completo (tabelas, RLS, storage, realtime): https://claude.ai/artifact/2
 
 | Tabela | O que guarda |
 | --- | --- |
-| `perfis` | Nome, foto, cidade, empresa, bio, `eh_admin` (muda só por `definir_admin`), `senha_temporaria` (muda só pelo servidor), `ativo` (muda só por `definir_ativo`, e o servidor bloqueia a conta no Auth) |
+| `perfis` | Nome, foto, cidade, empresa, bio, `instagram` e `linkedin` (links https, todos os logados leem), `eh_admin` (muda só por `definir_admin`), `senha_temporaria` (muda só pelo servidor), `ativo` (muda só por `definir_ativo`, e o servidor bloqueia a conta no Auth) |
 | `perfis_contato` | E-mail e telefone; só o próprio, quem divide grupo e o Admin leem |
 | `grupos` | Nome, cidade, descrição, foto, ativo |
 | `membros_grupo` | Pessoa + grupo + papel (coordenador ou embaixador); um coordenador por grupo |

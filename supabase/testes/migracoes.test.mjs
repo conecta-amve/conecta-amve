@@ -614,5 +614,16 @@ await teste("imagem do evento: só quem gerencia o evento põe ou troca", async 
   await falha(() => como(ids.coord, () => db.query("update public.eventos set imagem_url = 'javascript:x' where id = $1", [id])), /check/);
 });
 
+await teste("Instagram e LinkedIn: cada um edita o seu, só link https, todos leem", async () => {
+  const mudar = (quem, alvo, valor) =>
+    como(quem, async () => (await db.query("update public.perfis set instagram = $2 where id = $1", [alvo, valor])).affectedRows);
+  assert.equal(await mudar(ids.emb, ids.emb, "https://instagram.com/embaixador"), 1);
+  assert.equal(await mudar(ids.coord, ids.emb, "https://instagram.com/outro"), 0);
+  await falha(() => mudar(ids.emb, ids.emb, "javascript:alert(1)"), /check/);
+  await como(ids.emb, () => db.query("update public.perfis set linkedin = 'https://linkedin.com/in/emb' where id = $1", [ids.emb]), { manter: true });
+  const [p] = await como(ids.pom, () => linhas("select linkedin from public.perfis where id = $1", [ids.emb]));
+  assert.equal(p.linkedin, "https://linkedin.com/in/emb");
+});
+
 console.log(`\n${total - falhas} de ${total} testes passaram.`);
 if (falhas) process.exit(1);

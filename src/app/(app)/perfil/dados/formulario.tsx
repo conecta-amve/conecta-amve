@@ -19,6 +19,8 @@ type Dados = {
   helice: string;
   cidade: string;
   telefone: string;
+  instagram: string;
+  linkedin: string;
 };
 
 const HELICES = [
@@ -119,6 +121,14 @@ export function FormularioDados({ usuario, dados }: { usuario: string; dados: Da
         <label className={ROTULO}>
           Telefone
           <input name="telefone" type="tel" maxLength={30} defaultValue={dados.telefone} autoComplete="tel" className={CAMPO} />
+        </label>
+        <label className={ROTULO}>
+          Instagram
+          <input name="instagram" maxLength={200} defaultValue={dados.instagram} placeholder="@seuperfil" autoCapitalize="none" className={CAMPO} />
+        </label>
+        <label className={ROTULO}>
+          LinkedIn
+          <input name="linkedin" inputMode="url" maxLength={200} defaultValue={dados.linkedin} placeholder="https://linkedin.com/in/seuperfil" autoCapitalize="none" className={CAMPO} />
         </label>
         <p className="text-xs text-mutado">E-mail, telefone e data de nascimento só aparecem para quem está nos seus grupos e para o Admin.</p>
         <button type="submit" disabled={enviando} className={BOTAO}>
