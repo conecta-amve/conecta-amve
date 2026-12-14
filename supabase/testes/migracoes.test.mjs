@@ -496,5 +496,50 @@ await teste("responsável comenta e conclui só a própria", async () => {
   assert.equal(edit.affectedRows, 0);
 });
 
+// ---------------------------------------------------------------------------
+// Mensagens
+// ---------------------------------------------------------------------------
+
+const enviar = (quem, conversa, texto) => como(quem, () => db.query("insert into public.mensagens (conversa_id, texto) values ($1, $2)", [conversa, texto]), { manter: true });
+const leio = async (quem, conversa) => (await como(quem, () => linhas("select id from public.mensagens where conversa_id = $1", [conversa]))).length;
+
+await teste("cada grupo tem a sua conversa, e só os membros entram", async () => {
+  const [c] = await linhas("select id from public.conversas where grupo_id = $1", [ids.gaspar]);
+  ids.conversaGaspar = c.id;
+  await enviar(ids.emb, ids.conversaGaspar, "Bom dia, Gaspar");
+  assert.equal(await leio(ids.coord, ids.conversaGaspar), 1);
+  assert.equal(await leio(ids.pom, ids.conversaGaspar), 0);
+  await falha(() => enviar(ids.pom, ids.conversaGaspar, "Oi"), /row-level security/);
+  const novo = await como(ids.admin, async () => (await linhas("insert into public.grupos (nome) values ('Blumenau') returning id"))[0].id, { manter: true });
+  assert.equal((await linhas("select count(*)::int as n from public.conversas where grupo_id = $1", [novo]))[0].n, 1);
+});
+
+await teste("conversa direta: só as duas pessoas, nem o Admin lê", async () => {
+  await db.query("update public.perfis set ativo = true where id = $1", [ids.pom]);
+  await falha(() => como(ids.emb, () => linhas("select public.abrir_conversa($1)", ["00000000-0000-0000-0000-000000000000"])), /não encontrada/);
+  ids.direta = await como(ids.emb, async () => (await linhas("select public.abrir_conversa($1) as id", [ids.pom]))[0].id, { manter: true });
+  const denovo = await como(ids.pom, async () => (await linhas("select public.abrir_conversa($1) as id", [ids.emb]))[0].id, { manter: true });
+  assert.equal(denovo, ids.direta);
+  await enviar(ids.emb, ids.direta, "Oi, Pomerode");
+  assert.equal(await leio(ids.pom, ids.direta), 1);
+  assert.equal(await leio(ids.admin, ids.direta), 0);
+  assert.equal(await leio(ids.coord, ids.direta), 0);
+});
+
+await teste("ninguém escreve em nome de outro", async () => {
+  await como(ids.emb, () => db.query("insert into public.mensagens (conversa_id, texto, autor_id) values ($1, 'teste', $2)", [ids.direta, ids.pom]), { manter: true });
+  const [m] = await linhas("select autor_id from public.mensagens where texto = 'teste'");
+  assert.equal(m.autor_id, ids.emb);
+});
+
+await teste("não lidas somem quando a pessoa abre a conversa", async () => {
+  const naoLidas = async () => (await como(ids.pom, () => linhas("select nao_lidas from public.minhas_conversas where id = $1", [ids.direta])))[0].nao_lidas;
+  assert.equal(await naoLidas(), 2);
+  await como(ids.pom, () => db.query("select public.marcar_lida($1)", [ids.direta]), { manter: true });
+  assert.equal(await naoLidas(), 0);
+  const [titulo] = await como(ids.pom, () => linhas("select titulo from public.minhas_conversas where id = $1", [ids.direta]));
+  assert.equal(titulo.titulo, (await linhas("select nome from public.perfis where id = $1", [ids.emb]))[0].nome);
+});
+
 console.log(`\n${total - falhas} de ${total} testes passaram.`);
 if (falhas) process.exit(1);
