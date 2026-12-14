@@ -13,8 +13,8 @@ self.addEventListener("push", (evento) => {
   evento.waitUntil(
     self.registration.showNotification(dados.titulo || "Conecta AMVE", {
       body: dados.texto || "",
-      icon: "/icon",
-      badge: "/icon",
+      icon: "/icone-192.png",
+      badge: "/icone-192.png",
       tag: dados.tag,
       data: { link: dados.link || "/alertas" },
     }),
