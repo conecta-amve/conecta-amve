@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 
 import { Avatar } from "@/components/avatar";
 import { IconeMensagem } from "@/components/icones";
+import { Logo } from "@/components/logo";
 import { MenuInferior } from "@/components/menu-inferior";
 import { carregarSessao } from "@/lib/sessao";
 
@@ -18,14 +19,8 @@ export default async function LayoutApp({ children }: LayoutProps<"/">) {
   return (
     <div className="mx-auto flex w-full max-w-md flex-1 flex-col">
       <header className="sticky top-0 z-20 flex h-[74px] shrink-0 items-center justify-between border-b border-borda bg-fundo/95 px-5 pt-[env(safe-area-inset-top)] backdrop-blur-md">
-        <Link
-          href="/inicio"
-          aria-label="Conecta AMVE, início"
-          className="font-titulo text-[26px] leading-[22px] font-extrabold tracking-[-1px] lowercase"
-        >
-          conecta
-          <br />
-          amve
+        <Link href="/inicio" aria-label="Conecta AMVE, início">
+          <Logo altura={46} />
         </Link>
         <div className="flex items-center gap-3">
           <Link
