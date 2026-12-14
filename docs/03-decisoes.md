@@ -10,3 +10,5 @@
 | 2026-12-14 | Um coordenador por grupo, travado no banco | Responsável claro por grupo |
 | 2026-12-14 | Papel por grupo | A mesma pessoa pode coordenar um grupo e ser embaixadora em outro |
 | 2026-12-14 | Remetente dos e-mails: conectaamve@institutogene.org.br | Proposto por Junior; falta o acesso SMTP ou DNS |
+| 2026-12-14 | Hospedagem na Vercel Hobby (conta pessoal), repositório público | Custo zero para começar; o código não tem segredos e os dados são protegidos pela RLS. Migrar para o Pro se o app virar oficial do Instituto |
+| 2026-12-14 | SMTP pelo Brevo, remetente conectaamve@institutogene.org.br | A Microsoft desliga o SMTP com senha no fim de 2026 |
