@@ -30,7 +30,7 @@ export default async function LayoutApp({ children }: LayoutProps<"/">) {
 
   return (
     <div className="mx-auto flex w-full max-w-md flex-1 flex-col">
-      <header className="sticky top-0 z-20 flex h-[74px] shrink-0 items-center justify-between border-b border-borda bg-fundo/95 px-5 pt-[env(safe-area-inset-top)] backdrop-blur-md">
+      <header className="sticky top-0 z-20 flex h-[calc(74px+env(safe-area-inset-top))] shrink-0 items-center justify-between border-b border-borda bg-fundo/95 px-5 pt-[env(safe-area-inset-top)] backdrop-blur-md">
         <Link href="/inicio" aria-label="Conecta AMVE, início">
           <Logo altura={46} />
         </Link>
