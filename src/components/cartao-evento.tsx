@@ -7,7 +7,11 @@ import { formatarDia, formatarHora, NOME_CATEGORIA, NOME_TIPO, temConfirmacao, t
 /** Evento como no "Próximo evento" do canvas: tipo, título, data, hora, local e confirmação. */
 export function CartaoEvento({ evento, mostrarDia = true }: { evento: ItemAgenda; mostrarDia?: boolean }) {
   return (
-    <article className="flex flex-col gap-1">
+    <article className="flex min-w-0 flex-col gap-1">
+      {evento.imagem_url ? (
+        // eslint-disable-next-line @next/next/no-img-element -- imagem do Storage, já reduzida no envio.
+        <img src={evento.imagem_url} alt="" loading="lazy" className="mb-2 aspect-video w-full rounded-2xl bg-superficie object-cover" />
+      ) : null}
       <div className="flex items-center gap-2">
         <span className="flex-1 text-xs text-[#BDBDBD]">
           {NOME_TIPO[evento.tipo]}

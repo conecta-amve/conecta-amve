@@ -34,6 +34,7 @@ export default async function Editar({ params }: PageProps<"/agenda/[id]/editar"
 
   return (
     <FormularioNovo
+      usuario={sessao.usuario}
       perfil={perfil}
       grupos={[]}
       pessoas={[]}
@@ -48,6 +49,7 @@ export default async function Editar({ params }: PageProps<"/agenda/[id]/editar"
         descricao: e.descricao ?? "",
         categorias: e.categorias,
         lembrar: e.lembrar_1_dia_antes,
+        imagem: e.imagem_url,
         alcance: e.alcance,
         paraQuem,
       }}

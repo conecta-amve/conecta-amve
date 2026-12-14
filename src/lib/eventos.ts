@@ -31,10 +31,11 @@ export type ItemAgenda = {
   categorias: Categoria[];
   posso_editar: boolean;
   lembrar_1_dia_antes: boolean;
+  imagem_url: string | null;
 };
 
 export const CAMPOS_AGENDA =
-  "id, tipo, titulo, descricao, inicio, fim, local, link_online, alcance, criado_por, na_minha, grupos, minha_resposta, categorias, posso_editar, lembrar_1_dia_antes";
+  "id, tipo, titulo, descricao, inicio, fim, local, link_online, alcance, criado_por, na_minha, grupos, minha_resposta, categorias, posso_editar, lembrar_1_dia_antes, imagem_url";
 
 export const NOME_TIPO: Record<Tipo, string> = { reuniao: "Reunião", evento: "Evento", lembrete: "Lembrete" };
 

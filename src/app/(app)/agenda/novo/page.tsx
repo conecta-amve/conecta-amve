@@ -25,5 +25,5 @@ export default async function Novo() {
     pessoas = (todasPessoas ?? []).filter((p) => p.nome);
   }
 
-  return <FormularioNovo perfil={perfil} grupos={grupos} pessoas={pessoas} />;
+  return <FormularioNovo usuario={sessao.usuario} perfil={perfil} grupos={grupos} pessoas={pessoas} />;
 }
