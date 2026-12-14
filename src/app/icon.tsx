@@ -1,12 +1,16 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
+
 import { ImageResponse } from "next/og";
 
-import { marca } from "@/config/marca";
 
 export const size = { width: 512, height: 512 };
 export const contentType = "image/png";
 
-// Ícone provisório até chegar a arte oficial: "c" branco sobre roxo.
-export default function Icon() {
+// Ícone do app: o "n" colorido do logo oficial sobre fundo claro, para destacar na tela do celular.
+export default async function Icon() {
+  const svg = await readFile(join(process.cwd(), "public", "marca.svg"));
+  const src = `data:image/svg+xml;base64,${svg.toString("base64")}`;
   return new ImageResponse(
     (
       <div
@@ -16,13 +20,11 @@ export default function Icon() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: marca.cores.primaria,
-          color: "white",
-          fontSize: 320,
-          fontWeight: 800,
+          background: "#F2F2F2",
         }}
       >
-        c
+        {/* eslint-disable-next-line jsx-a11y/alt-text */}
+        <img src={src} width={340} height={340} />
       </div>
     ),
     size,

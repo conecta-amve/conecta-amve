@@ -1,0 +1,48 @@
+import type { Metadata } from "next";
+
+import { BotaoSair } from "@/components/botao-sair";
+import {
+  IconeAgenda,
+  IconeAlerta,
+  IconeBiblioteca,
+  IconeEquipe,
+  IconeInfo,
+  IconeMensagem,
+  IconePessoa,
+  IconeReunioes,
+} from "@/components/icones";
+import { ListaOpcoes, type Opcao } from "@/components/lista-opcoes";
+import { carregarSessao } from "@/lib/sessao";
+
+export const metadata: Metadata = { title: "Menu" };
+
+/** Menu: atalhos para as mesmas telas, Equipe para quem cadastra pessoas, e Sair. */
+export default async function Menu() {
+  const sessao = await carregarSessao();
+
+  const opcoes: Opcao[] = [
+    { rotulo: "Meu perfil", href: "/perfil", icone: <IconePessoa /> },
+    { rotulo: "Agenda", href: "/agenda", icone: <IconeAgenda className="size-5" /> },
+    { rotulo: "Reuniões", href: "/reunioes", icone: <IconeReunioes className="h-5 w-7" /> },
+    { rotulo: "Mensagens", href: "/mensagens", icone: <IconeMensagem className="size-5" /> },
+    { rotulo: "Alertas", href: "/alertas", icone: <IconeAlerta className="size-5" /> },
+    { rotulo: "Biblioteca", href: "/biblioteca", icone: <IconeBiblioteca className="size-5" /> },
+  ];
+  if (sessao?.veEquipe) {
+    opcoes.push({
+      rotulo: "Equipe",
+      href: "/equipe",
+      icone: <IconeEquipe />,
+      detalhe: sessao.ehAdmin ? "Grupos, pessoas e senhas" : "Pessoas e senhas do seu grupo",
+    });
+  }
+  opcoes.push({ rotulo: "Sobre o app", href: "/sobre", icone: <IconeInfo />, neutro: true });
+
+  return (
+    <>
+      <h1 className="px-7 pt-8 pb-2 text-xl font-bold">Menu</h1>
+      <ListaOpcoes rotulo="Menu" opcoes={opcoes} />
+      <BotaoSair />
+    </>
+  );
+}
