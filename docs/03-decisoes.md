@@ -1,0 +1,12 @@
+# Decisões
+
+| Data | Decisão | Por quê |
+| --- | --- | --- |
+| 2026-12-14 | PWA primeiro, em app.conectaamve.com.br | Chega a todos sem loja; o domínio principal fica para o site |
+| 2026-12-14 | Mesma stack do Meu Placar (Next.js + Supabase + Vercel) | Já conhecida e testada |
+| 2026-12-14 | Contas próprias do projeto: organização `conecta-amve` no GitHub e organização "Conecta AMVE" no Supabase (região São Paulo) | O projeto não fica preso à conta de uma pessoa; latência menor para SC |
+| 2026-12-14 | Cadastro só por convite, login por código no e-mail | Rede fechada de embaixadores; código funciona melhor que link no PWA do iPhone |
+| 2026-12-14 | Notícias abertas entre grupos; atas, mensagens e tarefas só do próprio grupo | Integra o Vale Europeu sem expor o trabalho interno de cada grupo |
+| 2026-12-14 | Um coordenador por grupo, travado no banco | Responsável claro por grupo |
+| 2026-12-14 | Papel por grupo | A mesma pessoa pode coordenar um grupo e ser embaixadora em outro |
+| 2026-12-14 | Remetente dos e-mails: conectaamve@institutogene.org.br | Proposto por Junior; falta o acesso SMTP ou DNS |

@@ -1,0 +1,39 @@
+@import "tailwindcss";
+
+/* Cores do canvas de design: fundo preto, roxo como destaque. */
+:root {
+  --cor-fundo: #0f0e0e;
+  --cor-superficie: #1a1919;
+  --cor-borda: #2b2a2a;
+  --cor-texto: #f4f2f7;
+  --cor-mutado: #a7a3ad;
+  --cor-roxo: #5b0e91;
+  --cor-roxo-claro: #9b5cd0;
+  --cor-erro: #ff6b6b;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-fundo: var(--cor-fundo);
+  --color-superficie: var(--cor-superficie);
+  --color-borda: var(--cor-borda);
+  --color-texto: var(--cor-texto);
+  --color-mutado: var(--cor-mutado);
+  --color-roxo: var(--cor-roxo);
+  --color-roxo-claro: var(--cor-roxo-claro);
+  --color-erro: var(--cor-erro);
+  --font-titulo: var(--font-montserrat);
+  --font-corpo: var(--font-quicksand);
+}
+
+body {
+  background: var(--cor-fundo);
+  color: var(--cor-texto);
+  font-family: var(--font-quicksand), system-ui, sans-serif;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-montserrat), system-ui, sans-serif;
+}
