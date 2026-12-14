@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { CartaoEvento } from "@/components/cartao-evento";
-import { CAMPOS_AGENDA, chaveDia, formatarDiaLongo, inicioDeHoje, type ItemAgenda } from "@/lib/eventos";
+import { CAMPOS_AGENDA, CATEGORIAS, chaveDia, formatarDiaLongo, inicioDeHoje, type ItemAgenda } from "@/lib/eventos";
 import { carregarSessao } from "@/lib/sessao";
 import { criarClienteSupabase } from "@/lib/supabase/server";
 
@@ -21,9 +21,17 @@ export default async function Agenda({ searchParams }: PageProps<"/agenda">) {
   const grupos = sessao?.grupos ?? [];
   const filtro = FILTROS.some((f) => f.valor === parametros.filtro) ? String(parametros.filtro) : "minha";
   const grupo = grupos.find((g) => g.id === parametros.grupo)?.id ?? grupos[0]?.id;
+  const categoria = CATEGORIAS.find((c) => c.valor === parametros.cat)?.valor;
+  const link = (mudar: Record<string, string | undefined>) => {
+    const p = new URLSearchParams();
+    const atual = { filtro, grupo: filtro === "grupo" ? grupo : undefined, cat: categoria, ...mudar };
+    for (const [k, v] of Object.entries(atual)) if (v) p.set(k, v);
+    return `/agenda?${p.toString()}`;
+  };
 
   const supabase = await criarClienteSupabase();
   let consulta = supabase.from("agenda").select(CAMPOS_AGENDA).gte("inicio", inicioDeHoje()).order("inicio").limit(100);
+  if (categoria) consulta = consulta.contains("categorias", [categoria]);
   if (filtro === "minha") consulta = consulta.eq("na_minha", true);
   if (filtro === "grupo") consulta = grupo ? consulta.contains("grupos", [grupo]) : consulta.eq("id", "00000000-0000-0000-0000-000000000000");
   const { data } = await consulta.returns<ItemAgenda[]>();
@@ -49,7 +57,7 @@ export default async function Agenda({ searchParams }: PageProps<"/agenda">) {
         {FILTROS.map((f) => (
           <Link
             key={f.valor}
-            href={`/agenda?filtro=${f.valor}`}
+            href={link({ filtro: f.valor, grupo: undefined })}
             aria-current={filtro === f.valor ? "page" : undefined}
             className={`h-10 flex-1 rounded-full border text-center text-sm leading-10 font-semibold ${filtro === f.valor ? "border-roxo bg-roxo" : "border-[#4A4949]"}`}
           >
@@ -63,7 +71,7 @@ export default async function Agenda({ searchParams }: PageProps<"/agenda">) {
           {grupos.map((g) => (
             <Link
               key={g.id}
-              href={`/agenda?filtro=grupo&grupo=${g.id}`}
+              href={link({ grupo: g.id })}
               aria-current={grupo === g.id ? "page" : undefined}
               className={`h-9 rounded-full border px-3 text-[13px] leading-9 font-semibold ${grupo === g.id ? "border-roxo-claro" : "border-borda text-mutado"}`}
             >
@@ -72,6 +80,19 @@ export default async function Agenda({ searchParams }: PageProps<"/agenda">) {
           ))}
         </nav>
       ) : null}
+
+      <nav aria-label="Categoria" className="mt-3 flex flex-wrap gap-2">
+        {[{ valor: undefined, rotulo: "Todas" }, ...CATEGORIAS].map((c) => (
+          <Link
+            key={c.rotulo}
+            href={link({ cat: c.valor })}
+            aria-current={categoria === c.valor ? "page" : undefined}
+            className={`h-8 rounded-full border px-3 text-xs leading-8 font-semibold ${categoria === c.valor ? "border-roxo-claro text-texto" : "border-borda text-mutado"}`}
+          >
+            {c.rotulo}
+          </Link>
+        ))}
+      </nav>
 
       {eventos.length === 0 ? (
         <p className="mt-10 text-center text-sm text-mutado">

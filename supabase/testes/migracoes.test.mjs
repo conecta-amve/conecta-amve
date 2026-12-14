@@ -372,5 +372,31 @@ await teste("visitante sem login não lê a agenda", async () => {
   }
 });
 
+// ---------------------------------------------------------------------------
+// Categorias e pessoa ativa
+// ---------------------------------------------------------------------------
+
+await teste("evento aceita só as categorias conhecidas", async () => {
+  const id = await como(
+    ids.coord,
+    async () =>
+      (await linhas("select public.criar_evento(tipo => 'evento', titulo => 'Feira', inicio => now(), alcance => 'grupos', grupos => $1, categorias => '{cib,ecossistema}') as id", [[ids.gaspar]]))[0].id,
+    { manter: true },
+  );
+  const [e] = await como(ids.emb, () => linhas("select categorias, posso_editar from public.agenda where id = $1", [id]));
+  assert.deepEqual(e, { categorias: ["cib", "ecossistema"], posso_editar: false });
+  const [c] = await como(ids.coord, () => linhas("select posso_editar from public.agenda where id = $1", [id]));
+  assert.equal(c.posso_editar, true);
+  await falha(() => como(ids.coord, () => db.query("update public.eventos set categorias = '{outra}' where id = $1", [id])), /check/);
+});
+
+await teste("só o Admin inativa pessoas, e nunca a si mesmo", async () => {
+  await falha(() => como(ids.coord, () => db.query("select public.definir_ativo($1, false)", [ids.emb])), /Só o Admin/);
+  await falha(() => como(ids.admin, () => db.query("select public.definir_ativo($1, false)", [ids.admin])), /a si mesmo/);
+  await falha(() => como(ids.emb, () => db.query("update public.perfis set ativo = false where id = $1", [ids.emb])), /permission denied/);
+  await como(ids.admin, () => db.query("select public.definir_ativo($1, false)", [ids.pom]), { manter: true });
+  assert.equal((await linhas("select ativo from public.perfis where id = $1", [ids.pom]))[0].ativo, false);
+});
+
 console.log(`\n${total - falhas} de ${total} testes passaram.`);
 if (falhas) process.exit(1);

@@ -1,78 +1,141 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import { IconeSeta } from "@/components/icones";
+import { Interruptor } from "@/components/interruptor";
+import { carregarSessao } from "@/lib/sessao";
 import { criarClienteSupabase } from "@/lib/supabase/server";
+import { alternarAtivoGrupo, alternarAtivoPessoa } from "./actions";
 import { NovaPessoa, NovaSenha, NovoGrupo } from "./formularios";
 
-export const metadata: Metadata = { title: "Equipe" };
+export const metadata: Metadata = { title: "Pessoas e grupos" };
 
-type Membro = { usuario_id: string; papel: string; perfis: { nome: string; eh_admin: boolean } | null };
-type Grupo = { id: string; nome: string; cidade: string | null; membros_grupo: Membro[] };
+type Perfil = { id: string; nome: string; eh_admin: boolean; ativo: boolean };
+type Membro = { grupo_id: string; usuario_id: string; papel: "coordenador" | "embaixador" };
+type Grupo = { id: string; nome: string; cidade: string | null; ativo: boolean };
 
-/** Admin vê todos os grupos; coordenador vê os grupos que coordena. */
-export default async function Equipe() {
+const ABA = "h-11 flex-1 rounded-full border text-center text-sm leading-11 font-bold tracking-wide";
+
+/**
+ * Pessoas e grupos, em duas abas. Admin vê e edita tudo; coordenador vê as pessoas dos
+ * grupos que coordena e gera senha para os embaixadores delas. A RLS confere cada ação.
+ */
+export default async function Equipe({ searchParams }: PageProps<"/equipe">) {
+  const sessao = await carregarSessao();
+  if (!sessao?.veEquipe) redirect("/menu");
+  const { aba: abaPedida } = await searchParams;
+  const ehAdmin = sessao.ehAdmin;
+  const aba = ehAdmin && abaPedida === "grupo" ? "grupo" : "pessoa";
+
   const supabase = await criarClienteSupabase();
-  const { data: claims } = await supabase.auth.getClaims();
-  const eu = claims?.claims?.sub ?? "";
-
-  const [{ data: perfil }, { data: coordeno }, { data: todos }] = await Promise.all([
-    supabase.from("perfis").select("eh_admin").eq("id", eu).maybeSingle(),
-    supabase.from("membros_grupo").select("grupo_id").eq("usuario_id", eu).eq("papel", "coordenador"),
-    supabase
-      .from("grupos")
-      .select("id, nome, cidade, membros_grupo(usuario_id, papel, perfis(nome, eh_admin))")
-      .order("nome")
-      .returns<Grupo[]>(),
+  const [{ data: grupos }, { data: membros }, { data: perfis }] = await Promise.all([
+    supabase.from("grupos").select("id, nome, cidade, ativo").order("nome").returns<Grupo[]>(),
+    supabase.from("membros_grupo").select("grupo_id, usuario_id, papel").returns<Membro[]>(),
+    supabase.from("perfis").select("id, nome, eh_admin, ativo").order("nome").returns<Perfil[]>(),
   ]);
 
-  const ehAdmin = Boolean(perfil?.eh_admin);
-  const meus = new Set((coordeno ?? []).map((c) => c.grupo_id));
-  if (!ehAdmin && meus.size === 0) redirect("/inicio");
-  const grupos = (todos ?? []).filter((g) => ehAdmin || meus.has(g.id));
+  const coordeno = new Set(sessao.grupos.filter((g) => g.papel === "coordenador").map((g) => g.id));
+  const nomeGrupo = new Map((grupos ?? []).map((g) => [g.id, g.nome]));
+  const membrosDe = (usuario: string) => (membros ?? []).filter((m) => m.usuario_id === usuario);
+
+  // Coordenador vê só quem está nos grupos que ele coordena.
+  const pessoas = (perfis ?? []).filter((p) => ehAdmin || membrosDe(p.id).some((m) => coordeno.has(m.grupo_id)));
+  const gruposParaCadastro = (grupos ?? []).filter((g) => g.ativo && (ehAdmin || coordeno.has(g.id)));
 
   return (
-    <div className="px-6 py-8">
-      <h1 className="text-2xl font-extrabold">Equipe</h1>
-
-      <section className="mt-8 rounded-2xl bg-superficie p-5 ring-1 ring-borda">
-        <h2 className="font-bold">Cadastrar pessoa</h2>
-        <p className="mt-1 mb-4 text-xs text-mutado">A pessoa recebe uma senha temporária e cria a própria no primeiro acesso.</p>
-        {grupos.length || ehAdmin ? (
-          <NovaPessoa grupos={grupos.map(({ id, nome }) => ({ id, nome }))} ehAdmin={ehAdmin} />
-        ) : null}
-      </section>
+    <div className="px-5 pt-6">
+      <h1 className="px-2 text-xl font-bold">{ehAdmin ? "Pessoas e grupos" : "Pessoas do grupo"}</h1>
 
       {ehAdmin ? (
-        <section className="mt-6 rounded-2xl bg-superficie p-5 ring-1 ring-borda">
-          <h2 className="mb-4 font-bold">Novo grupo</h2>
-          <NovoGrupo />
-        </section>
+        <nav aria-label="Pessoas ou grupos" className="mt-4 flex gap-2">
+          <Link href="/equipe?aba=pessoa" aria-current={aba === "pessoa" ? "page" : undefined} className={`${ABA} ${aba === "pessoa" ? "border-roxo bg-roxo" : "border-[#4A4949]"}`}>
+            PESSOA
+          </Link>
+          <Link href="/equipe?aba=grupo" aria-current={aba === "grupo" ? "page" : undefined} className={`${ABA} ${aba === "grupo" ? "border-roxo bg-roxo" : "border-[#4A4949]"}`}>
+            GRUPO
+          </Link>
+        </nav>
       ) : null}
 
-      {grupos.map((g) => (
-        <section key={g.id} className="mt-6">
-          <h2 className="font-bold">
-            {g.nome} {g.cidade && g.cidade !== g.nome ? <span className="text-sm font-normal text-mutado">· {g.cidade}</span> : null}
+      {aba === "pessoa" ? (
+        <>
+          <section className="mt-5 rounded-2xl bg-superficie p-5 ring-1 ring-borda">
+            <h2 className="font-bold">Cadastrar pessoa</h2>
+            <p className="mt-1 mb-4 text-xs text-mutado">A pessoa recebe uma senha temporária e cria a própria no primeiro acesso.</p>
+            <NovaPessoa grupos={gruposParaCadastro.map(({ id, nome }) => ({ id, nome }))} ehAdmin={ehAdmin} />
+          </section>
+
+          <h2 className="mt-8 px-2 font-corpo text-[17px] font-semibold">
+            {pessoas.length === 1 ? "1 pessoa" : `${pessoas.length} pessoas`}
           </h2>
-          <ul className="mt-3 flex flex-col gap-2">
-            {[...g.membros_grupo]
-              .sort((a, b) => (a.papel === b.papel ? (a.perfis?.nome ?? "").localeCompare(b.perfis?.nome ?? "") : a.papel === "coordenador" ? -1 : 1))
-              .map((m) => {
-                const podeGerar = m.usuario_id !== eu && (ehAdmin || (m.papel === "embaixador" && !m.perfis?.eh_admin));
-                return (
-                  <li key={m.usuario_id} className="rounded-xl bg-superficie px-4 py-3 ring-1 ring-borda">
-                    <div className="flex items-baseline justify-between gap-3">
-                      <span>{m.perfis?.nome || "Sem nome"}</span>
-                      <span className="text-xs text-mutado">{m.papel}</span>
-                    </div>
-                    {podeGerar ? <NovaSenha usuario={m.usuario_id} nome={m.perfis?.nome ?? ""} /> : null}
-                  </li>
-                );
-              })}
-            {g.membros_grupo.length ? null : <li className="text-sm text-mutado">Ninguém neste grupo ainda.</li>}
+          <ul className="mt-2 flex flex-col">
+            {pessoas.map((p) => {
+              const vinculos = membrosDe(p.id);
+              const resumo = [
+                p.eh_admin ? "Admin" : null,
+                ...vinculos.map((m) => `${m.papel === "coordenador" ? "Coord." : "Emb."} ${nomeGrupo.get(m.grupo_id) ?? ""}`),
+              ]
+                .filter(Boolean)
+                .join(" · ");
+              const eu = p.id === sessao.usuario;
+              const podeSenha =
+                !eu && (ehAdmin || (!p.eh_admin && vinculos.some((m) => m.papel === "embaixador" && coordeno.has(m.grupo_id))));
+              const nome = p.nome || "Sem nome";
+              return (
+                <li key={p.id} className={`border-b border-[#2A2929] px-2 py-3 ${p.ativo ? "" : "opacity-60"}`}>
+                  <div className="flex items-center gap-3">
+                    {ehAdmin ? (
+                      <Link href={`/equipe/pessoa/${p.id}`} className="flex min-w-0 flex-1 items-center gap-2">
+                        <span className="flex min-w-0 flex-col">
+                          <span className="truncate font-medium">{nome}</span>
+                          <span className="truncate text-xs text-mutado">{resumo || "Sem grupo"}</span>
+                        </span>
+                        <IconeSeta className="size-4 shrink-0 text-[#8C8C8C]" />
+                      </Link>
+                    ) : (
+                      <span className="flex min-w-0 flex-1 flex-col">
+                        <span className="truncate font-medium">{nome}</span>
+                        <span className="truncate text-xs text-mutado">{resumo}</span>
+                      </span>
+                    )}
+                    {ehAdmin && !eu ? <Interruptor acao={alternarAtivoPessoa} id={p.id} ativo={p.ativo} rotulo={nome} /> : null}
+                  </div>
+                  {podeSenha && p.ativo ? <NovaSenha usuario={p.id} nome={nome} /> : null}
+                </li>
+              );
+            })}
           </ul>
-        </section>
-      ))}
+        </>
+      ) : (
+        <>
+          <section className="mt-5 rounded-2xl bg-superficie p-5 ring-1 ring-borda">
+            <h2 className="mb-4 font-bold">Novo grupo</h2>
+            <NovoGrupo />
+          </section>
+
+          <ul className="mt-6 flex flex-col">
+            {(grupos ?? []).map((g) => {
+              const n = (membros ?? []).filter((m) => m.grupo_id === g.id).length;
+              return (
+                <li key={g.id} className={`flex items-center gap-3 border-b border-[#2A2929] px-2 py-3 ${g.ativo ? "" : "opacity-60"}`}>
+                  <Link href={`/equipe/grupo/${g.id}`} className="flex min-w-0 flex-1 items-center gap-2">
+                    <span className="flex min-w-0 flex-col">
+                      <span className="truncate font-medium">{g.nome}</span>
+                      <span className="text-xs text-mutado">
+                        {[g.cidade, n === 1 ? "1 pessoa" : `${n} pessoas`].filter(Boolean).join(" · ")}
+                      </span>
+                    </span>
+                    <IconeSeta className="size-4 shrink-0 text-[#8C8C8C]" />
+                  </Link>
+                  <Interruptor acao={alternarAtivoGrupo} id={g.id} ativo={g.ativo} rotulo={g.nome} />
+                </li>
+              );
+            })}
+            {grupos?.length ? null : <li className="px-2 py-3 text-sm text-mutado">Nenhum grupo ainda.</li>}
+          </ul>
+        </>
+      )}
     </div>
   );
 }

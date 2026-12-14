@@ -81,3 +81,97 @@ export async function gerarNovaSenha(_anterior: Resultado, formData: FormData): 
   const { data: contato } = await supabase.from("perfis_contato").select("email").eq("usuario_id", usuario).maybeSingle();
   return { ok: `Senha nova de ${nome}.`, senha, para: contato?.email };
 }
+
+/**
+ * Ativa ou inativa uma pessoa. O banco confere se quem pede é Admin (definir_ativo);
+ * só depois o servidor bloqueia ou libera a conta no Auth.
+ */
+export async function alternarAtivoPessoa(formData: FormData) {
+  const usuario = String(formData.get("id") ?? "");
+  const valor = formData.get("valor") === "true";
+  const supabase = await criarClienteSupabase();
+  const { error } = await supabase.rpc("definir_ativo", { usuario, valor });
+  if (error) return;
+  await criarClienteAdmin().auth.admin.updateUserById(usuario, { ban_duration: valor ? "none" : "876000h" });
+  revalidatePath("/equipe", "layout");
+}
+
+/** Ativa ou inativa um grupo. A RLS só deixa o Admin. */
+export async function alternarAtivoGrupo(formData: FormData) {
+  const id = String(formData.get("id") ?? "");
+  const valor = formData.get("valor") === "true";
+  const supabase = await criarClienteSupabase();
+  await supabase.from("grupos").update({ ativo: valor }).eq("id", id);
+  revalidatePath("/", "layout");
+}
+
+/** Edita nome e cidade/descrição de um grupo (só Admin, pela RLS). */
+export async function editarGrupo(_anterior: Resultado, formData: FormData): Promise<Resultado> {
+  const id = String(formData.get("id") ?? "");
+  const nome = String(formData.get("nome") ?? "").trim();
+  const cidade = String(formData.get("cidade") ?? "").trim() || null;
+  const descricao = String(formData.get("descricao") ?? "").trim() || null;
+  if (nome.length < 2) return { erro: "Informe o nome do grupo." };
+  const supabase = await criarClienteSupabase();
+  const { data, error } = await supabase.from("grupos").update({ nome, cidade, descricao }).eq("id", id).select("id");
+  if (error) return { erro: error.code === "23505" ? "Já existe um grupo com esse nome." : "Não foi possível salvar." };
+  if (!data?.length) return { erro: "Só o Admin edita grupos." };
+  revalidatePath("/", "layout");
+  return { ok: "Grupo salvo." };
+}
+
+/**
+ * Edita nome e e-mail de uma pessoa (só Admin). O nome passa pela RLS; o e-mail de login
+ * só muda pelo servidor, depois de conferir que quem pede é Admin.
+ */
+export async function editarPessoa(_anterior: Resultado, formData: FormData): Promise<Resultado> {
+  const id = String(formData.get("id") ?? "");
+  const nome = String(formData.get("nome") ?? "").trim();
+  const email = String(formData.get("email") ?? "").trim().toLowerCase();
+  if (nome.length < 2) return { erro: "Informe o nome." };
+  if (!EMAIL.test(email)) return { erro: "Informe um e-mail válido." };
+
+  const supabase = await criarClienteSupabase();
+  const { data: claims } = await supabase.auth.getClaims();
+  const { data: eu } = await supabase.from("perfis").select("eh_admin").eq("id", claims?.claims?.sub ?? "").maybeSingle();
+  if (!eu?.eh_admin) return { erro: "Só o Admin edita pessoas." };
+
+  const { error } = await supabase.from("perfis").update({ nome }).eq("id", id);
+  if (error) return { erro: "Não foi possível salvar." };
+
+  const { data: contato } = await supabase.from("perfis_contato").select("email").eq("usuario_id", id).maybeSingle();
+  if (contato && contato.email !== email) {
+    const admin = criarClienteAdmin();
+    const { error: erroEmail } = await admin.auth.admin.updateUserById(id, { email, email_confirm: true });
+    if (erroEmail) return { erro: "Nome salvo, mas esse e-mail já está em uso ou é inválido." };
+    await admin.from("perfis_contato").update({ email }).eq("usuario_id", id);
+  }
+
+  revalidatePath("/", "layout");
+  return { ok: "Dados salvos." };
+}
+
+/** Inclui a pessoa num grupo com um papel. Quem pode é decidido pela RLS. */
+export async function incluirNoGrupo(_anterior: Resultado, formData: FormData): Promise<Resultado> {
+  const usuario = String(formData.get("usuario") ?? "");
+  const grupo = String(formData.get("grupo") ?? "");
+  const papel = formData.get("papel") === "coordenador" ? "coordenador" : "embaixador";
+  if (!grupo) return { erro: "Escolha o grupo." };
+  const supabase = await criarClienteSupabase();
+  const { error } = await supabase.from("membros_grupo").insert({ usuario_id: usuario, grupo_id: grupo, papel });
+  if (error) {
+    if (error.code === "23505") return { erro: error.message.includes("coordenador") ? "Esse grupo já tem coordenador." : "A pessoa já está nesse grupo." };
+    return { erro: "Você não pode incluir essa pessoa nesse grupo." };
+  }
+  revalidatePath("/", "layout");
+  return { ok: "Incluída no grupo." };
+}
+
+/** Tira a pessoa de um grupo (Admin, ou coordenador para embaixador do seu grupo). */
+export async function tirarDoGrupo(formData: FormData) {
+  const usuario = String(formData.get("usuario") ?? "");
+  const grupo = String(formData.get("grupo") ?? "");
+  const supabase = await criarClienteSupabase();
+  await supabase.from("membros_grupo").delete().eq("usuario_id", usuario).eq("grupo_id", grupo);
+  revalidatePath("/", "layout");
+}
