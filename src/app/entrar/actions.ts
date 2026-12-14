@@ -10,7 +10,7 @@ export type EstadoEntrada = { etapa: "email" | "codigo"; email?: string; erro?: 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /**
- * Manda o código de 6 dígitos por e-mail. Na primeira vez cria a conta, mas o banco
+ * Manda o código por e-mail. Na primeira vez cria a conta, mas o banco
  * só aceita e-mail com convite (gatilho em auth.users).
  */
 export async function enviarCodigo(_anterior: EstadoEntrada, formData: FormData): Promise<EstadoEntrada> {
@@ -40,8 +40,9 @@ export async function enviarCodigo(_anterior: EstadoEntrada, formData: FormData)
 export async function confirmarCodigo(_anterior: EstadoEntrada, formData: FormData): Promise<EstadoEntrada> {
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const codigo = String(formData.get("codigo") ?? "").replace(/\D/g, "");
-  if (codigo.length !== 6) {
-    return { etapa: "codigo", email, erro: "O código tem 6 dígitos." };
+  // O tamanho do código é configuração do Supabase (6 a 10 dígitos).
+  if (codigo.length < 6 || codigo.length > 10) {
+    return { etapa: "codigo", email, erro: "Confira o código que chegou no e-mail." };
   }
   const supabase = await criarClienteSupabase();
   const { data, error } = await supabase.auth.verifyOtp({ email, token: codigo, type: "email" });
