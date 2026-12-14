@@ -24,9 +24,13 @@ export async function enviarCodigo(_anterior: EstadoEntrada, formData: FormData)
     if (error.status === 429) {
       return { etapa: "email", email, erro: "Muitos pedidos de código seguidos. Espere alguns minutos e tente de novo." };
     }
-    // O gatilho do banco recusa quem não tem convite; o Auth devolve erro genérico de banco.
-    if (error.status === 500 || /database error/i.test(error.message)) {
+    // O gatilho do banco recusa quem não tem convite; o Auth devolve "Database error saving new user".
+    if (/database error/i.test(error.message)) {
       return { etapa: "email", email, erro: "Este e-mail não tem convite. Fale com o coordenador do seu grupo." };
+    }
+    // Falha no envio do e-mail (SMTP) também volta como 500, mas não é falta de convite.
+    if (/sending|email|smtp/i.test(error.message)) {
+      return { etapa: "email", email, erro: "Não conseguimos enviar o e-mail agora. Tente de novo em alguns minutos." };
     }
     return { etapa: "email", email, erro: "Não foi possível enviar o código agora. Tente de novo em instantes." };
   }
