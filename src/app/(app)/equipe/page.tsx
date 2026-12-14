@@ -31,7 +31,7 @@ export default async function Equipe() {
   const grupos = (todos ?? []).filter((g) => ehAdmin || meus.has(g.id));
 
   return (
-    <main className="mx-auto w-full max-w-md flex-1 px-6 py-8">
+    <div className="px-6 py-8">
       <h1 className="text-2xl font-extrabold">Equipe</h1>
 
       <section className="mt-8 rounded-2xl bg-superficie p-5 ring-1 ring-borda">
@@ -73,6 +73,6 @@ export default async function Equipe() {
           </ul>
         </section>
       ))}
-    </main>
+    </div>
   );
 }

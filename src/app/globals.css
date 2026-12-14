@@ -4,11 +4,12 @@
 :root {
   --cor-fundo: #0f0e0e;
   --cor-superficie: #1a1919;
-  --cor-borda: #2b2a2a;
+  --cor-borda: #3a3939;
   --cor-texto: #f4f2f7;
   --cor-mutado: #a7a3ad;
   --cor-roxo: #5b0e91;
-  --cor-roxo-claro: #9b5cd0;
+  --cor-roxo-claro: #c99bf0;
+  --cor-cinza: #cbd3dd;
   --cor-erro: #ff6b6b;
   color-scheme: dark;
 }
@@ -21,6 +22,7 @@
   --color-mutado: var(--cor-mutado);
   --color-roxo: var(--cor-roxo);
   --color-roxo-claro: var(--cor-roxo-claro);
+  --color-cinza: var(--cor-cinza);
   --color-erro: var(--cor-erro);
   --font-titulo: var(--font-montserrat);
   --font-corpo: var(--font-quicksand);
