@@ -16,6 +16,7 @@ export async function entrar(_anterior: EstadoEntrada, formData: FormData): Prom
   const supabase = await criarClienteSupabase();
   const { error } = await supabase.auth.signInWithPassword({ email, password: senha });
   if (error) {
+    if (error.code === "user_banned") return { email, erro: "Seu acesso está inativo. Fale com a coordenação do programa." };
     if (error.status === 429) return { email, erro: "Muitas tentativas. Espere alguns minutos e tente de novo." };
     return { email, erro: "E-mail ou senha não conferem." };
   }

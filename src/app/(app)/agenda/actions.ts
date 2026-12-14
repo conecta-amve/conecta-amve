@@ -22,44 +22,72 @@ export type ResultadoEvento = { erro?: string };
 
 const TIPOS = ["reuniao", "evento", "lembrete"];
 const ALCANCES = ["pessoal", "publico", "todos", "grupos", "pessoas"];
+const CATEGORIAS = ["conecta_amve", "cib", "ecossistema"];
 
-/** Cria o evento e os destinos de uma vez. Quem pode o quê é conferido no banco. */
-export async function criarEvento(_anterior: ResultadoEvento, formData: FormData): Promise<ResultadoEvento> {
+/** Campos comuns a criar e editar. Devolve erro em texto ou os dados prontos. */
+function lerCampos(formData: FormData) {
   const texto = (nome: string) => String(formData.get(nome) ?? "").trim();
   const tipo = texto("tipo");
-  const alcance = texto("alcance");
   const titulo = texto("titulo");
   const data = texto("data");
   const hora = texto("hora");
-
-  if (!TIPOS.includes(tipo)) return { erro: "Escolha o tipo." };
-  if (!ALCANCES.includes(alcance)) return { erro: "Escolha para quem é." };
-  if (titulo.length < 2) return { erro: "Informe o título." };
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(data)) return { erro: "Informe a data." };
-  if (!/^\d{2}:\d{2}$/.test(hora)) return { erro: "Informe a hora." };
-
   const link = texto("link");
-  if (link && !/^https?:\/\//i.test(link)) return { erro: "O link precisa começar com https://" };
+
+  if (!TIPOS.includes(tipo)) return { erro: "Escolha o tipo." } as const;
+  if (titulo.length < 2) return { erro: "Informe o título." } as const;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(data)) return { erro: "Informe a data." } as const;
+  if (!/^\d{2}:\d{2}$/.test(hora)) return { erro: "Informe a hora." } as const;
+  if (link && !/^https?:\/\//i.test(link)) return { erro: "O link precisa começar com https://" } as const;
+
+  return {
+    campos: {
+      tipo,
+      titulo,
+      inicio: `${data}T${hora}:00-03:00`,
+      local: texto("local") || null,
+      link_online: link || null,
+      descricao: texto("descricao") || null,
+      categorias: formData.getAll("categorias").map(String).filter((c) => CATEGORIAS.includes(c)),
+      lembrar_1_dia_antes: formData.get("lembrar") === "on",
+    },
+  } as const;
+}
+
+function mensagem(error: { code?: string; message: string }) {
+  // As mensagens do banco para regra de acesso já são escritas para a tela.
+  return ["42501", "23514"].includes(error.code ?? "") ? error.message : "Não foi possível salvar agora.";
+}
+
+/** Cria o evento e os destinos de uma vez. Quem pode o quê é conferido no banco. */
+export async function criarEvento(_anterior: ResultadoEvento, formData: FormData): Promise<ResultadoEvento> {
+  const lido = lerCampos(formData);
+  if ("erro" in lido) return { erro: lido.erro };
+  const alcance = String(formData.get("alcance") ?? "");
+  if (!ALCANCES.includes(alcance)) return { erro: "Escolha para quem é." };
 
   const supabase = await criarClienteSupabase();
   const { error } = await supabase.rpc("criar_evento", {
-    tipo,
-    titulo,
-    inicio: `${data}T${hora}:00-03:00`,
+    ...lido.campos,
     alcance,
-    local: texto("local") || null,
-    link_online: link || null,
-    descricao: texto("descricao") || null,
     grupos: alcance === "grupos" ? formData.getAll("grupos").map(String) : [],
     pessoas: alcance === "pessoas" ? formData.getAll("pessoas").map(String) : [],
-    lembrar_1_dia_antes: formData.get("lembrar") === "on",
   });
+  if (error) return { erro: mensagem(error) };
 
-  if (error) {
-    // As mensagens do banco para regra de acesso já são escritas para a tela.
-    if (["42501", "23514"].includes(error.code ?? "")) return { erro: error.message };
-    return { erro: "Não foi possível salvar agora." };
-  }
+  revalidatePath("/", "layout");
+  redirect("/agenda");
+}
+
+/** Edita um evento. Para quem ele vai não muda depois de criado. A RLS diz quem pode. */
+export async function editarEvento(_anterior: ResultadoEvento, formData: FormData): Promise<ResultadoEvento> {
+  const id = String(formData.get("id") ?? "");
+  const lido = lerCampos(formData);
+  if ("erro" in lido) return { erro: lido.erro };
+
+  const supabase = await criarClienteSupabase();
+  const { data, error } = await supabase.from("eventos").update(lido.campos).eq("id", id).select("id");
+  if (error) return { erro: mensagem(error) };
+  if (!data?.length) return { erro: "Você não pode editar este evento." };
 
   revalidatePath("/", "layout");
   redirect("/agenda");

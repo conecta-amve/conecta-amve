@@ -80,6 +80,9 @@ export default async function Gestao() {
                   </span>
                   <span className="font-medium">{e.titulo}</span>
                 </div>
+                <Link href={`/agenda/${e.id}/editar`} className="flex h-9 items-center rounded-lg border border-borda px-3 text-xs font-semibold">
+                  Editar
+                </Link>
                 {/* Confirmação em dois toques, sem depender de JavaScript. */}
                 <details className="group relative">
                   <summary className="flex h-9 cursor-pointer list-none items-center rounded-lg border border-borda px-3 text-xs font-semibold text-mutado group-open:hidden">

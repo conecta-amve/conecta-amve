@@ -1,15 +1,25 @@
+import Link from "next/link";
+
 import { BotoesPresenca } from "@/components/botoes-presenca";
 import { IconeAgenda, IconeLocal } from "@/components/icones";
-import { formatarDia, formatarHora, NOME_TIPO, temConfirmacao, type ItemAgenda } from "@/lib/eventos";
+import { formatarDia, formatarHora, NOME_CATEGORIA, NOME_TIPO, temConfirmacao, type ItemAgenda } from "@/lib/eventos";
 
 /** Evento como no "Próximo evento" do canvas: tipo, título, data, hora, local e confirmação. */
 export function CartaoEvento({ evento, mostrarDia = true }: { evento: ItemAgenda; mostrarDia?: boolean }) {
   return (
     <article className="flex flex-col gap-1">
-      <span className="text-xs text-[#BDBDBD]">
-        {NOME_TIPO[evento.tipo]}
-        {evento.alcance === "pessoal" ? " · só você" : evento.alcance === "publico" ? " · aberto" : ""}
-      </span>
+      <div className="flex items-center gap-2">
+        <span className="flex-1 text-xs text-[#BDBDBD]">
+          {NOME_TIPO[evento.tipo]}
+          {evento.alcance === "pessoal" ? " · só você" : evento.alcance === "publico" ? " · aberto" : ""}
+          {evento.categorias?.map((c) => ` · ${NOME_CATEGORIA[c]}`).join("")}
+        </span>
+        {evento.posso_editar ? (
+          <Link href={`/agenda/${evento.id}/editar`} className="text-xs font-semibold text-roxo-claro underline">
+            Editar
+          </Link>
+        ) : null}
+      </div>
       <h3 className="font-corpo text-[19px] font-medium">{evento.titulo}</h3>
       <p className="flex items-center gap-2 text-[17px]">
         <IconeAgenda className="size-6 shrink-0" />

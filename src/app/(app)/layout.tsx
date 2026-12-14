@@ -14,6 +14,8 @@ import { carregarSessao } from "@/lib/sessao";
 export default async function LayoutApp({ children }: LayoutProps<"/">) {
   const sessao = await carregarSessao();
   if (!sessao) redirect("/entrar");
+  // Inativado com a sessão ainda aberta: sai na próxima tela (o Auth já bloqueia novos logins).
+  if (!sessao.ativo) redirect("/sair");
   if (sessao.senhaTemporaria) redirect("/trocar-senha");
 
   return (

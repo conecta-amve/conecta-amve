@@ -5,6 +5,14 @@ export const FUSO = "America/Sao_Paulo";
 export type Tipo = "reuniao" | "evento" | "lembrete";
 export type Alcance = "pessoal" | "publico" | "todos" | "grupos" | "pessoas";
 export type Resposta = "vou" | "talvez" | "nao_vou";
+export type Categoria = "conecta_amve" | "cib" | "ecossistema";
+
+export const CATEGORIAS: { valor: Categoria; rotulo: string }[] = [
+  { valor: "conecta_amve", rotulo: "Conecta AMVE" },
+  { valor: "cib", rotulo: "CIB" },
+  { valor: "ecossistema", rotulo: "Ecossistema" },
+];
+export const NOME_CATEGORIA = Object.fromEntries(CATEGORIAS.map((c) => [c.valor, c.rotulo])) as Record<Categoria, string>;
 
 export type ItemAgenda = {
   id: string;
@@ -20,10 +28,13 @@ export type ItemAgenda = {
   na_minha: boolean;
   grupos: string[];
   minha_resposta: Resposta | null;
+  categorias: Categoria[];
+  posso_editar: boolean;
+  lembrar_1_dia_antes: boolean;
 };
 
 export const CAMPOS_AGENDA =
-  "id, tipo, titulo, descricao, inicio, fim, local, link_online, alcance, criado_por, na_minha, grupos, minha_resposta";
+  "id, tipo, titulo, descricao, inicio, fim, local, link_online, alcance, criado_por, na_minha, grupos, minha_resposta, categorias, posso_editar, lembrar_1_dia_antes";
 
 export const NOME_TIPO: Record<Tipo, string> = { reuniao: "Reunião", evento: "Evento", lembrete: "Lembrete" };
 
@@ -48,6 +59,13 @@ export const chaveDia = (iso: string) => chave.format(new Date(iso));
 export function formatarHora(iso: string) {
   const [h, m] = hora.format(new Date(iso)).split(":");
   return m === "00" ? `${Number(h)}h` : `${Number(h)}h${m}`;
+}
+
+const partes = new Intl.DateTimeFormat("en-CA", { timeZone: FUSO, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+/** Data e hora locais para preencher o formulário de edição: { data: "2027-01-16", hora: "08:30" }. */
+export function dataHoraLocal(iso: string) {
+  const p = Object.fromEntries(partes.formatToParts(new Date(iso)).map((x) => [x.type, x.value]));
+  return { data: `${p.year}-${p.month}-${p.day}`, hora: `${p.hour}:${p.minute}` };
 }
 
 /** Início do dia de hoje no fuso local, em ISO, para listar só o que vem pela frente. */

@@ -3,7 +3,7 @@
 import { useActionState, useState } from "react";
 
 import { BOTAO, CAMPO, ROTULO } from "@/components/estilos";
-import { cadastrarPessoa, criarGrupo, gerarNovaSenha, type Resultado } from "./actions";
+import { cadastrarPessoa, criarGrupo, editarGrupo, editarPessoa, gerarNovaSenha, incluirNoGrupo, type Resultado } from "./actions";
 
 const inicial: Resultado = {};
 
@@ -110,8 +110,89 @@ export function NovaSenha({ usuario, nome }: { usuario: string; nome: string }) 
     <form action={acao}>
       <input type="hidden" name="usuario" value={usuario} />
       <input type="hidden" name="nome" value={nome} />
-      <button type="submit" disabled={enviando} className="text-xs font-semibold text-roxo-claro underline disabled:opacity-60">
-        {enviando ? "Gerando..." : "Gerar senha nova"}
+      <button type="submit" disabled={enviando} className="mt-1 text-xs font-semibold text-roxo-claro underline disabled:opacity-60">
+        {enviando ? "Gerando..." : "Gerar nova senha"}
+      </button>
+      <Aviso r={r} />
+    </form>
+  );
+}
+
+export function EditarGrupo({ grupo }: { grupo: { id: string; nome: string; cidade: string | null; descricao: string | null } }) {
+  const [r, acao, enviando] = useActionState(editarGrupo, inicial);
+  return (
+    <form action={acao} className="flex flex-col">
+      <input type="hidden" name="id" value={grupo.id} />
+      <label className={ROTULO}>
+        Nome do grupo
+        <input name="nome" required defaultValue={grupo.nome} className={CAMPO} />
+      </label>
+      <label className={`${ROTULO} mt-4`}>
+        Cidade
+        <input name="cidade" defaultValue={grupo.cidade ?? ""} className={CAMPO} />
+      </label>
+      <label className={`${ROTULO} mt-4`}>
+        Descrição
+        <textarea name="descricao" rows={3} maxLength={1000} defaultValue={grupo.descricao ?? ""} className={`${CAMPO} h-auto py-3`} />
+      </label>
+      <button type="submit" disabled={enviando} className={`${BOTAO} mt-5`}>
+        {enviando ? "Salvando..." : "Salvar"}
+      </button>
+      <Aviso r={r} />
+    </form>
+  );
+}
+
+export function EditarPessoa({ pessoa }: { pessoa: { id: string; nome: string; email: string } }) {
+  const [r, acao, enviando] = useActionState(editarPessoa, inicial);
+  return (
+    <form action={acao} className="flex flex-col">
+      <input type="hidden" name="id" value={pessoa.id} />
+      <label className={ROTULO}>
+        Nome
+        <input name="nome" required defaultValue={pessoa.nome} className={CAMPO} />
+      </label>
+      <label className={`${ROTULO} mt-4`}>
+        E-mail de login
+        <input name="email" type="email" required defaultValue={pessoa.email} className={CAMPO} />
+      </label>
+      <button type="submit" disabled={enviando} className={`${BOTAO} mt-5`}>
+        {enviando ? "Salvando..." : "Salvar"}
+      </button>
+      <Aviso r={r} />
+    </form>
+  );
+}
+
+export function IncluirNoGrupo({ usuario, grupos }: { usuario: string; grupos: Grupo[] }) {
+  const [r, acao, enviando] = useActionState(incluirNoGrupo, inicial);
+  return (
+    <form action={acao} className="flex flex-col">
+      <input type="hidden" name="usuario" value={usuario} />
+      <div className="grid grid-cols-2 gap-3">
+        <label className={ROTULO}>
+          Grupo
+          <select name="grupo" required defaultValue="" className={CAMPO}>
+            <option value="" disabled>
+              Escolha
+            </option>
+            {grupos.map((g) => (
+              <option key={g.id} value={g.id}>
+                {g.nome}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className={ROTULO}>
+          Papel
+          <select name="papel" defaultValue="embaixador" className={CAMPO}>
+            <option value="embaixador">Embaixador</option>
+            <option value="coordenador">Coordenador</option>
+          </select>
+        </label>
+      </div>
+      <button type="submit" disabled={enviando} className={`${BOTAO} mt-4`}>
+        {enviando ? "Incluindo..." : "Incluir no grupo"}
       </button>
       <Aviso r={r} />
     </form>

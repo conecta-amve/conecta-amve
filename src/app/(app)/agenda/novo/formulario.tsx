@@ -3,10 +3,27 @@
 import Link from "next/link";
 import { useActionState, useState } from "react";
 
-import { criarEvento, type ResultadoEvento } from "@/app/(app)/agenda/actions";
+import { criarEvento, editarEvento, type ResultadoEvento } from "@/app/(app)/agenda/actions";
+import { CATEGORIAS } from "@/lib/eventos";
 
 type Perfil = "admin" | "coordenador" | "embaixador";
 type Item = { id: string; nome: string };
+
+/** Evento já existente, para o modo de edição. */
+export type EventoEditavel = {
+  id: string;
+  tipo: string;
+  titulo: string;
+  data: string;
+  hora: string;
+  local: string;
+  link: string;
+  descricao: string;
+  categorias: string[];
+  lembrar: boolean;
+  alcance: string;
+  paraQuem: string;
+};
 
 const CAMPO =
   "h-12 w-full rounded-xl border border-borda bg-superficie px-3.5 text-base font-medium text-texto outline-none placeholder:text-mutado focus:border-roxo-claro";
@@ -53,14 +70,29 @@ function Chip({ nome, valor, marcado, onChange, children, tipo = "radio" }: {
   );
 }
 
-export function FormularioNovo({ perfil, grupos, pessoas }: { perfil: Perfil; grupos: Item[]; pessoas: Item[] }) {
-  const [r, acao, enviando] = useActionState<ResultadoEvento, FormData>(criarEvento, {});
-  const [tipo, setTipo] = useState(TIPOS[perfil][0][0]);
+export function FormularioNovo({
+  perfil,
+  grupos,
+  pessoas,
+  evento,
+}: {
+  perfil: Perfil;
+  grupos: Item[];
+  pessoas: Item[];
+  evento?: EventoEditavel;
+}) {
+  const [r, acao, enviando] = useActionState<ResultadoEvento, FormData>(evento ? editarEvento : criarEvento, {});
+  // Na edição: compromisso pessoal não vira reunião, e o tipo atual sempre aparece.
+  const tipos = evento
+    ? TIPOS.admin.filter(([v]) => v === evento.tipo || (TIPOS[perfil].some(([p]) => p === v) && !(v === "reuniao" && evento.alcance === "pessoal")))
+    : TIPOS[perfil];
+  const [tipo, setTipo] = useState(evento?.tipo ?? tipos[0][0]);
   const [alcance, setAlcance] = useState(PUBLICOS[perfil][0]?.[0] ?? "pessoal");
   const [escolhidosGrupos, setEscolhidosGrupos] = useState<string[]>(grupos.length === 1 ? [grupos[0].id] : []);
   const [escolhidasPessoas, setEscolhidasPessoas] = useState<string[]>([]);
   const [busca, setBusca] = useState("");
-  const [lembrar, setLembrar] = useState(true);
+  const [lembrar, setLembrar] = useState(evento?.lembrar ?? true);
+  const [categorias, setCategorias] = useState<string[]>(evento?.categorias ?? []);
 
   const alternar = (lista: string[], id: string) => (lista.includes(id) ? lista.filter((x) => x !== id) : [...lista, id]);
   // Reunião precisa de público: "Só eu" some quando o tipo é reunião.
@@ -75,10 +107,11 @@ export function FormularioNovo({ perfil, grupos, pessoas }: { perfil: Perfil; gr
   return (
     <form action={acao} className="flex flex-col">
       <div className="flex items-center gap-3 border-b border-borda px-5 py-4">
+        {evento ? <input type="hidden" name="id" value={evento.id} /> : null}
         <Link href="/agenda" aria-label="Fechar" className="-ml-2 flex size-11 items-center justify-center text-2xl">
           ×
         </Link>
-        <h1 className="flex-1 text-xl font-bold">Novo compromisso</h1>
+        <h1 className="flex-1 text-xl font-bold">{evento ? "Editar compromisso" : "Novo compromisso"}</h1>
         <span className="rounded-full bg-[#2A2929] px-2.5 py-1 text-[11px] font-semibold text-[#D0C3DA]">{NOME_PERFIL[perfil]}</span>
       </div>
 
@@ -86,8 +119,26 @@ export function FormularioNovo({ perfil, grupos, pessoas }: { perfil: Perfil; gr
         <fieldset className="flex flex-col gap-2">
           <legend className="mb-2 text-[13px] font-semibold text-[#BDBDBD]">Tipo</legend>
           <div className="flex gap-2">
-            {TIPOS[perfil].map(([valor, rotulo]) => (
+            {tipos.map(([valor, rotulo]) => (
               <Chip key={valor} nome="tipo" valor={valor} marcado={tipo === valor} onChange={() => escolherTipo(valor)}>
+                {rotulo}
+              </Chip>
+            ))}
+          </div>
+        </fieldset>
+
+        <fieldset className="flex flex-col gap-2">
+          <legend className="mb-2 text-[13px] font-semibold text-[#BDBDBD]">Categoria</legend>
+          <div className="flex flex-wrap gap-2">
+            {CATEGORIAS.map(({ valor, rotulo }) => (
+              <Chip
+                key={valor}
+                tipo="checkbox"
+                nome="categorias"
+                valor={valor}
+                marcado={categorias.includes(valor)}
+                onChange={() => setCategorias(alternar(categorias, valor))}
+              >
                 {rotulo}
               </Chip>
             ))}
@@ -96,34 +147,36 @@ export function FormularioNovo({ perfil, grupos, pessoas }: { perfil: Perfil; gr
 
         <label className={ROTULO}>
           Título
-          <input name="titulo" required minLength={2} maxLength={120} placeholder="Ex.: Reunião embaixadores Gaspar" className={CAMPO} />
+          <input name="titulo" defaultValue={evento?.titulo} required minLength={2} maxLength={120} placeholder="Ex.: Reunião embaixadores Gaspar" className={CAMPO} />
         </label>
 
         <div className="grid grid-cols-2 gap-3">
           <label className={ROTULO}>
             Data
-            <input name="data" type="date" required className={CAMPO} />
+            <input name="data" type="date" defaultValue={evento?.data} required className={CAMPO} />
           </label>
           <label className={ROTULO}>
             Hora
-            <input name="hora" type="time" required className={CAMPO} />
+            <input name="hora" type="time" defaultValue={evento?.hora} required className={CAMPO} />
           </label>
         </div>
 
         <label className={ROTULO}>
           Local
-          <input name="local" maxLength={160} placeholder="Ex.: Lince Tech" className={CAMPO} />
+          <input name="local" defaultValue={evento?.local} maxLength={160} placeholder="Ex.: Lince Tech" className={CAMPO} />
         </label>
 
         <label className={ROTULO}>
           Link da reunião online (opcional)
-          <input name="link" type="url" inputMode="url" maxLength={500} placeholder="https://" className={CAMPO} />
+          <input name="link" defaultValue={evento?.link} type="url" inputMode="url" maxLength={500} placeholder="https://" className={CAMPO} />
         </label>
 
         <fieldset className="flex flex-col gap-2 rounded-2xl border border-[#3B2B4A] bg-[#1E1A22] p-4">
           <legend className="sr-only">Para quem</legend>
           <span className="text-[13px] font-semibold text-[#E9D6F7]">Para quem</span>
-          {perfil === "embaixador" ? (
+          {evento ? (
+            <span className="text-[15px]">{evento.paraQuem}. Para mudar o público, apague e crie de novo.</span>
+          ) : perfil === "embaixador" ? (
             <>
               <input type="hidden" name="alcance" value="pessoal" />
               <span className="text-[15px]">Só eu (compromisso pessoal)</span>
@@ -141,7 +194,7 @@ export function FormularioNovo({ perfil, grupos, pessoas }: { perfil: Perfil; gr
             </>
           )}
 
-          {alcance === "grupos" && grupos.length > 0 ? (
+          {!evento && alcance === "grupos" && grupos.length > 0 ? (
             <div className="flex flex-wrap gap-2 pt-1">
               {grupos.map((g) => (
                 <Chip
@@ -157,11 +210,11 @@ export function FormularioNovo({ perfil, grupos, pessoas }: { perfil: Perfil; gr
               ))}
             </div>
           ) : null}
-          {alcance === "grupos" && grupos.length === 0 ? (
+          {!evento && alcance === "grupos" && grupos.length === 0 ? (
             <span className="text-[13px] text-erro">Ainda não há grupos cadastrados.</span>
           ) : null}
 
-          {alcance === "pessoas" ? (
+          {!evento && alcance === "pessoas" ? (
             <div className="flex flex-col gap-2 pt-1">
               <input
                 type="search"
@@ -206,6 +259,7 @@ export function FormularioNovo({ perfil, grupos, pessoas }: { perfil: Perfil; gr
           Descrição
           <textarea
             name="descricao"
+            defaultValue={evento?.descricao}
             rows={3}
             maxLength={2000}
             placeholder="Pauta, observações ou link"
@@ -231,7 +285,7 @@ export function FormularioNovo({ perfil, grupos, pessoas }: { perfil: Perfil; gr
         ) : null}
 
         <button type="submit" disabled={enviando} className="h-14 rounded-2xl bg-roxo text-[17px] font-bold disabled:opacity-60">
-          {enviando ? "Salvando..." : "Salvar na agenda"}
+          {enviando ? "Salvando..." : evento ? "Salvar alterações" : "Salvar na agenda"}
         </button>
       </div>
     </form>

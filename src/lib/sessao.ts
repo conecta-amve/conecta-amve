@@ -4,7 +4,7 @@ import { criarClienteSupabase } from "@/lib/supabase/server";
 
 export type MeuGrupo = { id: string; nome: string; papel: "coordenador" | "embaixador" };
 
-type Linha = { papel: MeuGrupo["papel"]; grupos: { id: string; nome: string } | null };
+type Linha = { papel: MeuGrupo["papel"]; grupos: { id: string; nome: string; ativo: boolean } | null };
 
 /**
  * Quem está logado, com perfil e grupos. Usa `cache` para que layout e página
@@ -17,12 +17,13 @@ export const carregarSessao = cache(async () => {
   if (!usuario) return null;
 
   const [{ data: perfil }, { data: linhas }] = await Promise.all([
-    supabase.from("perfis").select("nome, eh_admin, senha_temporaria").eq("id", usuario).maybeSingle(),
-    supabase.from("membros_grupo").select("papel, grupos(id, nome)").eq("usuario_id", usuario).returns<Linha[]>(),
+    supabase.from("perfis").select("nome, eh_admin, senha_temporaria, ativo").eq("id", usuario).maybeSingle(),
+    supabase.from("membros_grupo").select("papel, grupos(id, nome, ativo)").eq("usuario_id", usuario).returns<Linha[]>(),
   ]);
 
   const grupos: MeuGrupo[] = (linhas ?? [])
-    .filter((l) => l.grupos)
+    // Grupo inativo some das telas da pessoa.
+    .filter((l) => l.grupos?.ativo)
     .map((l) => ({ id: l.grupos!.id, nome: l.grupos!.nome, papel: l.papel }))
     .sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
 
@@ -32,6 +33,7 @@ export const carregarSessao = cache(async () => {
     nome: perfil?.nome?.trim() || "Embaixador",
     ehAdmin,
     senhaTemporaria: Boolean(perfil?.senha_temporaria),
+    ativo: perfil?.ativo !== false,
     grupos,
     veEquipe: ehAdmin || grupos.some((g) => g.papel === "coordenador"),
   };
