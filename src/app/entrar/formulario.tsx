@@ -58,10 +58,10 @@ export function FormularioEntrada({ proximo }: { proximo?: string | null }) {
         name="codigo"
         inputMode="numeric"
         autoComplete="one-time-code"
-        maxLength={6}
+        maxLength={10}
         required
-        placeholder="000000"
-        className={`${CAMPO} tracking-[0.4em]`}
+        placeholder="Código do e-mail"
+        className={`${CAMPO} tracking-[0.2em]`}
       />
       {conferencia.erro ? (
         <p role="alert" className="mt-3 text-sm text-erro">
