@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+import { useNaoLidos } from "@/components/nao-lidos";
 import { IconeAgenda, IconeAlerta, IconeInicio, IconeMenu, IconeReunioes } from "@/components/icones";
 
 const ABAS = [
@@ -14,8 +15,10 @@ const ABAS = [
 ] as const;
 
 /** Menu flutuante fixo sobre o conteúdo, como no canvas. */
-export function MenuInferior({ temAlerta = false }: { temAlerta?: boolean }) {
+export function MenuInferior() {
   const caminho = usePathname();
+  const { alertas } = useNaoLidos();
+  const temAlerta = alertas > 0;
 
   return (
     <nav
