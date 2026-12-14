@@ -142,3 +142,12 @@ export function IconeSair({ className = "size-5" }: Props) {
     </svg>
   );
 }
+
+export function IconeNoticia({ className = "size-5" }: Props) {
+  return (
+    <svg viewBox="0 0 24 24" strokeWidth={1.6} strokeLinejoin="round" className={className} {...base}>
+      <path d="M4 5h13v14H6a2 2 0 0 1-2-2z" />
+      <path d="M17 9h3v8a2 2 0 0 1-2 2h-1M7 9h7M7 13h7M7 16h4" />
+    </svg>
+  );
+}

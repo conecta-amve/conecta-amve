@@ -6,6 +6,7 @@ import { useActionState, useRef, useState } from "react";
 import { Avatar } from "@/components/avatar";
 import { BOTAO, CAMPO, ROTULO } from "@/components/estilos";
 import { IconeVoltar } from "@/components/icones";
+import { prepararImagem } from "@/lib/imagem";
 import { criarClienteNavegador } from "@/lib/supabase/cliente";
 import { salvarDados, salvarFoto, type ResultadoDados } from "./actions";
 
@@ -27,17 +28,6 @@ const HELICES = [
   ["sociedade_civil", "Sociedade civil"],
 ];
 
-/** Reduz a foto para 512 x 512 (recorte quadrado no centro) e converte para WebP. */
-async function prepararFoto(arquivo: File): Promise<Blob> {
-  const imagem = await createImageBitmap(arquivo);
-  const lado = Math.min(imagem.width, imagem.height);
-  const tela = document.createElement("canvas");
-  tela.width = 512;
-  tela.height = 512;
-  tela.getContext("2d")!.drawImage(imagem, (imagem.width - lado) / 2, (imagem.height - lado) / 2, lado, lado, 0, 0, 512, 512);
-  return new Promise((ok, falha) => tela.toBlob((b) => (b ? ok(b) : falha(new Error("foto"))), "image/webp", 0.85));
-}
-
 export function FormularioDados({ usuario, dados }: { usuario: string; dados: Dados }) {
   const [r, acao, enviando] = useActionState<ResultadoDados, FormData>(salvarDados, {});
   const [foto, setFoto] = useState(dados.foto);
@@ -48,7 +38,7 @@ export function FormularioDados({ usuario, dados }: { usuario: string; dados: Da
     if (!arquivo) return;
     setEstadoFoto({ enviando: true });
     try {
-      const blob = await prepararFoto(arquivo);
+      const blob = await prepararImagem(arquivo, 512, 512);
       const caminho = `${usuario}/foto-${Date.now()}.webp`;
       const { error } = await criarClienteNavegador().storage.from("avatares").upload(caminho, blob, { contentType: "image/webp" });
       if (error) throw error;
