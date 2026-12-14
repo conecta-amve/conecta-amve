@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import { AlertasAoVivo } from "@/components/alertas-ao-vivo";
 import { Avatar } from "@/components/avatar";
 import { IconeMensagem } from "@/components/icones";
 import { Logo } from "@/components/logo";
@@ -19,10 +20,13 @@ export default async function LayoutApp({ children }: LayoutProps<"/">) {
   if (!sessao.ativo) redirect("/sair");
   if (sessao.senhaTemporaria) redirect("/trocar-senha");
 
-  // Bolinha rosa em Mensagens: calculada na hora, nunca gravada.
+  // Bolinhas rosa em Mensagens e Alerta: calculadas na hora, nunca gravada.
   const supabase = await criarClienteSupabase();
-  const { count } = await supabase.from("minhas_conversas").select("id", { count: "exact", head: true }).gt("nao_lidas", 0);
-  const temMensagem = Boolean(count);
+  const [{ count: conversas }, { count: alertas }] = await Promise.all([
+    supabase.from("minhas_conversas").select("id", { count: "exact", head: true }).gt("nao_lidas", 0),
+    supabase.from("alertas").select("id", { count: "exact", head: true }).is("lido_em", null),
+  ]);
+  const temMensagem = Boolean(conversas);
 
   return (
     <div className="mx-auto flex w-full max-w-md flex-1 flex-col">
@@ -45,7 +49,8 @@ export default async function LayoutApp({ children }: LayoutProps<"/">) {
         </div>
       </header>
       <main className="flex-1 pb-32">{children}</main>
-      <MenuInferior />
+      <MenuInferior temAlerta={Boolean(alertas)} />
+      <AlertasAoVivo usuario={sessao.usuario} />
     </div>
   );
 }

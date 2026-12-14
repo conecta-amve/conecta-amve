@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
+import { dispararPush } from "@/lib/push";
 import { criarClienteSupabase } from "@/lib/supabase/server";
 
 /** Abre (ou acha) a conversa direta com a pessoa escolhida. */
@@ -20,7 +21,8 @@ export async function enviarMensagem(formData: FormData) {
   const texto = String(formData.get("texto") ?? "").trim();
   if (!texto) return;
   const supabase = await criarClienteSupabase();
-  await supabase.from("mensagens").insert({ conversa_id: conversa, texto: texto.slice(0, 4000) });
+  const { error } = await supabase.from("mensagens").insert({ conversa_id: conversa, texto: texto.slice(0, 4000) });
+  if (!error) dispararPush();
   await supabase.rpc("marcar_lida", { conversa });
   revalidatePath("/", "layout");
 }

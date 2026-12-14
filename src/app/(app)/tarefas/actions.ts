@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
+import { dispararPush } from "@/lib/push";
 import { criarClienteSupabase } from "@/lib/supabase/server";
 
 export type ResultadoTarefa = { erro?: string };
@@ -28,6 +29,8 @@ export async function criarTarefa(_anterior: ResultadoTarefa, formData: FormData
     responsaveis: formData.getAll("responsaveis").map(String),
   });
   if (error) return { erro: error.code === "42501" ? error.message : "Não foi possível salvar agora." };
+
+  dispararPush();
 
   revalidatePath("/", "layout");
   redirect(formData.getAll("responsaveis").length ? "/tarefas?aba=passei" : "/tarefas");

@@ -40,6 +40,9 @@ export default async function Tarefas({ searchParams }: PageProps<"/tarefas">) {
     .returns<Tarefa[]>();
   const todas = data ?? [];
 
+  // Abriu as tarefas: os alertas de tarefa nova somem.
+  if (aba === "minhas") await supabase.from("alertas").update({ lido_em: new Date().toISOString() }).eq("tipo", "tarefa").is("lido_em", null);
+
   const minha = (t: Tarefa) => t.tarefas_responsaveis.find((r) => r.usuario_id === sessao.usuario);
   const lista =
     aba === "minhas"
