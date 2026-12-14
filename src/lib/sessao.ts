@@ -17,7 +17,7 @@ export const carregarSessao = cache(async () => {
   if (!usuario) return null;
 
   const [{ data: perfil }, { data: linhas }] = await Promise.all([
-    supabase.from("perfis").select("nome, eh_admin, senha_temporaria, ativo").eq("id", usuario).maybeSingle(),
+    supabase.from("perfis").select("nome, foto_url, eh_admin, senha_temporaria, ativo").eq("id", usuario).maybeSingle(),
     supabase.from("membros_grupo").select("papel, grupos(id, nome, ativo)").eq("usuario_id", usuario).returns<Linha[]>(),
   ]);
 
@@ -31,6 +31,7 @@ export const carregarSessao = cache(async () => {
   return {
     usuario,
     nome: perfil?.nome?.trim() || "Embaixador",
+    foto: perfil?.foto_url ?? null,
     ehAdmin,
     senhaTemporaria: Boolean(perfil?.senha_temporaria),
     ativo: perfil?.ativo !== false,

@@ -35,7 +35,7 @@ export default async function Perfil() {
   return (
     <>
       <section className="flex flex-col items-center gap-2.5 border-b-[6px] border-white px-7 pt-7 pb-6">
-        <Avatar nome={sessao.nome} tamanho="g" />
+        <Avatar nome={sessao.nome} foto={sessao.foto} tamanho="g" />
         <h1 className="font-corpo text-[26px] font-medium">{sessao.nome}</h1>
         {resumo ? (
           <span className="rounded-full bg-roxo px-3.5 py-1.5 text-[13px] font-semibold">{resumo}</span>

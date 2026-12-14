@@ -33,7 +33,7 @@ export default async function LayoutApp({ children }: LayoutProps<"/">) {
             <IconeMensagem />
           </Link>
           <Link href="/perfil" aria-label="Meu perfil" className="rounded-full">
-            <Avatar nome={sessao.nome} tamanho="p" />
+            <Avatar nome={sessao.nome} foto={sessao.foto} tamanho="p" />
           </Link>
         </div>
       </header>
