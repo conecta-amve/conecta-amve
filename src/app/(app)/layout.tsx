@@ -6,6 +6,7 @@ import { IconeMensagem } from "@/components/icones";
 import { Logo } from "@/components/logo";
 import { MenuInferior } from "@/components/menu-inferior";
 import { carregarSessao } from "@/lib/sessao";
+import { criarClienteSupabase } from "@/lib/supabase/server";
 
 /**
  * Área logada: cabeçalho fixo (logo, mensagens, perfil) e menu flutuante embaixo.
@@ -18,6 +19,11 @@ export default async function LayoutApp({ children }: LayoutProps<"/">) {
   if (!sessao.ativo) redirect("/sair");
   if (sessao.senhaTemporaria) redirect("/trocar-senha");
 
+  // Bolinha rosa em Mensagens: calculada na hora, nunca gravada.
+  const supabase = await criarClienteSupabase();
+  const { count } = await supabase.from("minhas_conversas").select("id", { count: "exact", head: true }).gt("nao_lidas", 0);
+  const temMensagem = Boolean(count);
+
   return (
     <div className="mx-auto flex w-full max-w-md flex-1 flex-col">
       <header className="sticky top-0 z-20 flex h-[74px] shrink-0 items-center justify-between border-b border-borda bg-fundo/95 px-5 pt-[env(safe-area-inset-top)] backdrop-blur-md">
@@ -27,10 +33,11 @@ export default async function LayoutApp({ children }: LayoutProps<"/">) {
         <div className="flex items-center gap-3">
           <Link
             href="/mensagens"
-            aria-label="Mensagens"
-            className="flex size-[46px] items-center justify-center rounded-full bg-[#2A2929]"
+            aria-label={temMensagem ? "Mensagens, há mensagens não lidas" : "Mensagens"}
+            className="relative flex size-[46px] items-center justify-center rounded-full bg-[#2A2929]"
           >
             <IconeMensagem />
+            {temMensagem ? <span aria-hidden="true" className="absolute top-2 right-2 size-2.5 rounded-full bg-[#F87D73] ring-2 ring-[#2A2929]" /> : null}
           </Link>
           <Link href="/perfil" aria-label="Meu perfil" className="rounded-full">
             <Avatar nome={sessao.nome} foto={sessao.foto} tamanho="p" />

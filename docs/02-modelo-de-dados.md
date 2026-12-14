@@ -18,11 +18,16 @@ Desenho completo (tabelas, RLS, storage, realtime): https://claude.ai/artifact/2
 | `publicacoes_grupos` | Grupos de uma notícia com alcance `grupos` |
 | `tarefas` | Título, descrição, prioridade, entrega, quem criou |
 | `tarefas_responsaveis` | Pessoa + tarefa + comentário + concluída em (muda só por `atualizar_minha_tarefa`) |
+| `conversas` | Direta (duas pessoas) ou de grupo (uma por grupo, criada junto com o grupo) |
+| `conversa_participantes` | As duas pessoas de uma conversa direta (as de grupo usam `membros_grupo`) |
+| `mensagens` | Texto, autor (carimbado pelo banco), conversa; Admin não lê conversa direta alheia |
+| `leituras` | Até quando cada pessoa leu cada conversa; muda só por `marcar_lida` |
+| view `minhas_conversas` | Conversas da pessoa com título, última mensagem e `nao_lidas` (calculado) |
 | view `agenda` | Eventos que a pessoa vê, com `na_minha` (entra na Minha agenda) e a resposta dela |
 
 ## Próximas migrações
 
 1. Atas: `atas` (uma por reunião)
-2. Mensagens e alertas: `conversas`, `conversa_participantes`, `mensagens`, `alertas`, `push_assinaturas`, `lembretes_enviados`
+2. Alertas: `alertas`, `push_assinaturas`, `lembretes_enviados`
 3. Conteúdo: `biblioteca_itens` e o bucket `biblioteca`
 4. Conquistas: `conquistas`, `conquistas_usuario`
