@@ -107,7 +107,7 @@ export default async function Inicio() {
       <Vitrine id="eventos" titulo="Eventos">
         {abertos?.length ? (
           abertos.map((e) => (
-            <Link key={e.id} href="/agenda?filtro=todos">
+            <Link key={e.id} href={`/agenda/${e.id}`}>
               <Cartao linha={`${formatarDia(e.inicio)} · ${formatarHora(e.inicio)}${e.local ? ` · ${e.local}` : ""}`} titulo={e.titulo} foto={e.imagem_url} />
             </Link>
           ))
