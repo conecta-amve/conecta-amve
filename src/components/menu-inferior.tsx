@@ -14,7 +14,7 @@ const ABAS = [
 ] as const;
 
 /** Menu flutuante fixo sobre o conteúdo, como no canvas. */
-export function MenuInferior() {
+export function MenuInferior({ temAlerta = false }: { temAlerta?: boolean }) {
   const caminho = usePathname();
 
   return (
@@ -32,7 +32,12 @@ export function MenuInferior() {
                 aria-current={ativa ? "page" : undefined}
                 className={`flex h-14 min-w-14 flex-col items-center justify-end gap-0.5 text-[11px] ${ativa ? "text-roxo-claro" : "text-[#E6E6E6]"}`}
               >
-                <Icone className={rotulo === "Reuniões" ? "h-7 w-10" : "size-7"} />
+                <span className="relative">
+                  <Icone className={rotulo === "Reuniões" ? "h-7 w-10" : "size-7"} />
+                  {href === "/alertas" && temAlerta ? (
+                    <span aria-label="alertas novos" className="absolute -top-0.5 -right-0.5 size-2.5 rounded-full bg-[#F87D73] ring-2 ring-[#333232]" />
+                  ) : null}
+                </span>
                 <span>{rotulo}</span>
               </Link>
             </li>

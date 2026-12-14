@@ -541,5 +541,66 @@ await teste("não lidas somem quando a pessoa abre a conversa", async () => {
   assert.equal(titulo.titulo, (await linhas("select nome from public.perfis where id = $1", [ids.emb]))[0].nome);
 });
 
+// ---------------------------------------------------------------------------
+// Alertas e push
+// ---------------------------------------------------------------------------
+
+const meusAlertas = (quem, tipo, ref) =>
+  como(quem, () => linhas("select titulo, texto, link, lido_em from public.alertas where tipo = $1 and ref_id = $2", [tipo, ref]));
+
+await teste("tarefa nova gera alerta só para o responsável", async () => {
+  const tarefa = await criarTarefa(ids.coord, "Levar o banner", [ids.emb]);
+  const [a] = await meusAlertas(ids.emb, "tarefa", tarefa);
+  assert.equal(a.titulo, "Nova tarefa: Levar o banner");
+  assert.equal((await meusAlertas(ids.coord, "tarefa", tarefa)).length, 0);
+  assert.equal((await meusAlertas(ids.admin, "tarefa", tarefa)).length, 0);
+  const propria = await criarTarefa(ids.emb, "Anotar ideias");
+  assert.equal((await meusAlertas(ids.emb, "tarefa", propria)).length, 0);
+});
+
+await teste("mensagem gera um alerta por conversa, e abrir a conversa apaga", async () => {
+  await enviar(ids.emb, ids.conversaGaspar, "Primeira");
+  await enviar(ids.emb, ids.conversaGaspar, "Segunda");
+  const alertas = await meusAlertas(ids.coord, "mensagem", ids.conversaGaspar);
+  assert.equal(alertas.length, 1);
+  assert.equal(alertas[0].texto, "Segunda");
+  assert.equal(alertas[0].lido_em, null);
+  assert.equal((await meusAlertas(ids.emb, "mensagem", ids.conversaGaspar)).length, 0);
+  await como(ids.coord, () => db.query("select public.marcar_lida($1)", [ids.conversaGaspar]), { manter: true });
+  assert.notEqual((await meusAlertas(ids.coord, "mensagem", ids.conversaGaspar))[0].lido_em, null);
+  await enviar(ids.admin, ids.conversaGaspar, "Terceira");
+  assert.equal((await meusAlertas(ids.coord, "mensagem", ids.conversaGaspar))[0].lido_em, null);
+  await enviar(ids.emb, ids.direta, "Oi de novo");
+  assert.equal((await meusAlertas(ids.pom, "mensagem", ids.direta)).length, 1);
+  assert.equal((await meusAlertas(ids.admin, "mensagem", ids.direta)).length, 0);
+});
+
+await teste("reunião nova avisa o grupo, ou todos quando é para todos", async () => {
+  const doGrupo = await criarEvento(ids.coord, { tipo: "reuniao", titulo: "Reunião do mês", alcance: "grupos", grupos: [ids.gaspar] });
+  assert.equal((await meusAlertas(ids.emb, "reuniao", doGrupo)).length, 1);
+  assert.equal((await meusAlertas(ids.pom, "reuniao", doGrupo)).length, 0);
+  assert.equal((await meusAlertas(ids.coord, "reuniao", doGrupo)).length, 0);
+  const geral = await criarEvento(ids.admin, { tipo: "reuniao", titulo: "Encontro geral", alcance: "todos" });
+  assert.equal((await meusAlertas(ids.pom, "reuniao", geral)).length, 1);
+  const evento = await criarEvento(ids.coord, { tipo: "evento", titulo: "Café", alcance: "grupos", grupos: [ids.gaspar] });
+  assert.equal((await meusAlertas(ids.emb, "reuniao", evento)).length, 0);
+});
+
+await teste("alerta é de quem recebe: ninguém cria, lê ou marca o de outro", async () => {
+  await falha(() => como(ids.admin, () => db.query("insert into public.alertas (usuario_id, tipo, ref_id, titulo, link) values ($1, 'tarefa', gen_random_uuid(), 'x', '/')", [ids.emb])), /permission denied/);
+  const n = await como(ids.coord, async () => (await db.query("update public.alertas set lido_em = now() where usuario_id = $1", [ids.emb])).affectedRows);
+  assert.equal(n, 0);
+  await falha(() => como(ids.emb, () => db.query("update public.alertas set titulo = 'x'")), /permission denied/);
+});
+
+await teste("assinatura de push fica com quem entrou por último no aparelho", async () => {
+  const salvar = (quem) => como(quem, () => db.query("select public.salvar_push('https://push.exemplo/abc', 'p', 'a')"), { manter: true });
+  await salvar(ids.emb);
+  await salvar(ids.pom);
+  assert.equal((await como(ids.emb, () => linhas("select id from public.push_assinaturas"))).length, 0);
+  assert.equal((await como(ids.pom, () => linhas("select id from public.push_assinaturas"))).length, 1);
+  await falha(() => como("anon", () => db.query("select public.salvar_push('https://x', 'p', 'a')")), /permission denied/);
+});
+
 console.log(`\n${total - falhas} de ${total} testes passaram.`);
 if (falhas) process.exit(1);

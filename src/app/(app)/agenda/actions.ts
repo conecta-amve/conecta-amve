@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
+import { dispararPush } from "@/lib/push";
 import { criarClienteSupabase } from "@/lib/supabase/server";
 
 const RESPOSTAS = ["vou", "talvez", "nao_vou"];
@@ -74,6 +75,7 @@ export async function criarEvento(_anterior: ResultadoEvento, formData: FormData
   });
   if (error) return { erro: mensagem(error) };
 
+  dispararPush();
   revalidatePath("/", "layout");
   redirect("/agenda");
 }
