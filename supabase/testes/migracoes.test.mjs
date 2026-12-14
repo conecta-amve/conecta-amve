@@ -398,5 +398,28 @@ await teste("só o Admin inativa pessoas, e nunca a si mesmo", async () => {
   assert.equal((await linhas("select ativo from public.perfis where id = $1", [ids.pom]))[0].ativo, false);
 });
 
+// ---------------------------------------------------------------------------
+// Dados do perfil
+// ---------------------------------------------------------------------------
+
+await teste("cada um edita os próprios dados, não os de outro", async () => {
+  await como(ids.emb, () =>
+    db.query("update public.perfis set instituicao = 'Lince Tech', helice = 'empresa', cidade = 'Gaspar' where id = $1", [ids.emb]),
+  );
+  await como(ids.emb, () => db.query("update public.perfis_contato set nascimento = '1990-05-10', telefone = '47 99999' where usuario_id = $1", [ids.emb]));
+  const outro = await como(ids.emb, () => db.query("update public.perfis set instituicao = 'X' where id = $1", [ids.coord]));
+  assert.equal(outro.affectedRows, 0);
+  await falha(() => como(ids.emb, () => db.query("update public.perfis set helice = 'outra' where id = $1", [ids.emb])), /check/);
+  await falha(() => como(ids.emb, () => db.query("update public.perfis_contato set email = 'novo@x.local' where usuario_id = $1", [ids.emb])), /permission denied/);
+});
+
+await teste("data de nascimento só para quem divide grupo", async () => {
+  await db.query("update public.perfis_contato set nascimento = '1990-05-10' where usuario_id = $1", [ids.emb]);
+  const colega = await como(ids.coord, () => linhas("select nascimento from public.perfis_contato where usuario_id = $1", [ids.emb]));
+  assert.equal(colega.length, 1);
+  const estranho = await como(ids.pom, () => linhas("select nascimento from public.perfis_contato where usuario_id = $1", [ids.emb]));
+  assert.equal(estranho.length, 0);
+});
+
 console.log(`\n${total - falhas} de ${total} testes passaram.`);
 if (falhas) process.exit(1);
