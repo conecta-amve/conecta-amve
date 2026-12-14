@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { Avatar } from "@/components/avatar";
 import { CartaoEvento } from "@/components/cartao-evento";
 import { CartaoNoticia } from "@/components/cartao-noticia";
-import { IconeAgenda, IconeBiblioteca, IconeReunioes } from "@/components/icones";
+import { IconeAgenda, IconeBiblioteca, IconeEquipe, IconeReunioes } from "@/components/icones";
 import { CAMPOS_AGENDA, formatarDia, formatarHora, type ItemAgenda } from "@/lib/eventos";
 import { CAMPOS_NOTICIA, type Noticia } from "@/lib/noticias";
 import { carregarSessao } from "@/lib/sessao";
@@ -16,7 +16,7 @@ export const metadata: Metadata = { title: "Início" };
 const ATALHOS: { rotulo: string; href?: string; icone?: ReactNode }[] = [
   { rotulo: "Agenda", href: "/agenda", icone: <IconeAgenda className="size-11" /> },
   { rotulo: "Reuniões", href: "/reunioes", icone: <IconeReunioes className="h-10 w-14" /> },
-  { rotulo: "A definir" },
+  { rotulo: "Embaixadores", href: "/embaixadores", icone: <IconeEquipe className="size-10" /> },
   { rotulo: "Biblioteca", href: "/biblioteca", icone: <IconeBiblioteca /> },
 ];
 

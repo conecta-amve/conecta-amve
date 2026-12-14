@@ -25,6 +25,7 @@ export default async function Menu() {
     { rotulo: "Meu perfil", href: "/perfil", icone: <IconePessoa /> },
     { rotulo: "Agenda", href: "/agenda", icone: <IconeAgenda className="size-5" /> },
     { rotulo: "Reuniões", href: "/reunioes", icone: <IconeReunioes className="h-5 w-7" /> },
+    { rotulo: "Embaixadores", href: "/embaixadores", icone: <IconeEquipe /> },
     { rotulo: "Notícias", href: "/noticias", icone: <IconeNoticia /> },
     { rotulo: "Mensagens", href: "/mensagens", icone: <IconeMensagem className="size-5" /> },
     { rotulo: "Alertas", href: "/alertas", icone: <IconeAlerta className="size-5" /> },
