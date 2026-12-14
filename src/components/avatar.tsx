@@ -1,5 +1,5 @@
 /* eslint-disable @next/next/no-img-element -- foto pequena do Storage, já redimensionada no envio. */
-import { iniciais } from "@/lib/sessao";
+import { iniciais } from "@/lib/iniciais";
 
 /** Bola cinza do canvas. Mostra a foto do perfil ou, sem foto, as iniciais. */
 export function Avatar({ nome, foto, tamanho }: { nome: string; foto?: string | null; tamanho: "p" | "g" }) {
