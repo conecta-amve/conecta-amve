@@ -582,6 +582,8 @@ await teste("reunião nova avisa o grupo, ou todos quando é para todos", async 
   assert.equal((await meusAlertas(ids.coord, "reuniao", doGrupo)).length, 0);
   const geral = await criarEvento(ids.admin, { tipo: "reuniao", titulo: "Encontro geral", alcance: "todos" });
   assert.equal((await meusAlertas(ids.pom, "reuniao", geral)).length, 1);
+  assert.equal((await meusAlertas(ids.emb, "reuniao", doGrupo))[0].link, `/agenda/${doGrupo}`);
+  assert.equal((await meusAlertas(ids.pom, "reuniao", geral))[0].link, `/agenda/${geral}`);
   const evento = await criarEvento(ids.coord, { tipo: "evento", titulo: "Café", alcance: "grupos", grupos: [ids.gaspar] });
   assert.equal((await meusAlertas(ids.emb, "reuniao", evento)).length, 0);
 });
