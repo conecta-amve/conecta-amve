@@ -28,6 +28,22 @@
   --font-corpo: var(--font-quicksand);
 }
 
+/* Nada passa da largura da tela: o menu flutuante fica no mesmo lugar em todas as telas. */
+html,
+body {
+  overflow-x: clip;
+}
+
+/* No iPhone, campos de data e hora têm largura mínima própria e empurravam a tela para o lado. */
+input[type="date"],
+input[type="time"] {
+  min-width: 0;
+}
+
+input::-webkit-date-and-time-value {
+  text-align: left;
+}
+
 body {
   background: var(--cor-fundo);
   color: var(--cor-texto);
