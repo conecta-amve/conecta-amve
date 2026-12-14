@@ -21,7 +21,7 @@ const ATALHOS: { rotulo: string; href?: string; icone?: ReactNode }[] = [
 ];
 
 // Próximo evento: o primeiro da "Minha" agenda que ainda não começou. Calculado, nunca gravado.
-// Eventos: os próximos abertos (para todos ou públicos). Notícias entram com a tabela de publicações.
+// Eventos: os próximos que a pessoa vê (gerais, públicos e dos grupos dela). Com foto, a foto ocupa o card.
 export default async function Inicio() {
   const sessao = await carregarSessao();
   const nome = sessao?.nome ?? "Embaixador";
@@ -33,7 +33,7 @@ export default async function Inicio() {
     supabase
       .from("agenda")
       .select(CAMPOS_AGENDA)
-      .in("alcance", ["todos", "publico"])
+      .neq("alcance", "pessoal")
       .eq("tipo", "evento")
       .gte("inicio", agora)
       .order("inicio")
@@ -108,7 +108,7 @@ export default async function Inicio() {
         {abertos?.length ? (
           abertos.map((e) => (
             <Link key={e.id} href="/agenda?filtro=todos">
-              <Cartao linha={`${formatarDia(e.inicio)} · ${formatarHora(e.inicio)}${e.local ? ` · ${e.local}` : ""}`} titulo={e.titulo} />
+              <Cartao linha={`${formatarDia(e.inicio)} · ${formatarHora(e.inicio)}${e.local ? ` · ${e.local}` : ""}`} titulo={e.titulo} foto={e.imagem_url} />
             </Link>
           ))
         ) : (
@@ -130,9 +130,13 @@ function Vitrine({ id, titulo, children }: { id: string; titulo: string; childre
   );
 }
 
-function Cartao({ linha, titulo }: { linha: string; titulo: string }) {
+/** Card roxo do canvas. Com foto, ela ocupa o card e o texto fica sobre um degradê (como nas Notícias). */
+function Cartao({ linha, titulo, foto }: { linha: string; titulo: string; foto?: string | null }) {
   return (
-    <article className="flex h-[142px] flex-col justify-end gap-1 rounded-[18px] bg-roxo px-5 py-[18px]">
+    <article
+      style={foto ? { backgroundImage: `linear-gradient(to top, rgba(0,0,0,.75), rgba(0,0,0,0) 65%), url(${foto})` } : undefined}
+      className={`flex flex-col justify-end gap-1 rounded-[18px] bg-roxo bg-cover bg-center px-5 py-[18px] ${foto ? "aspect-video" : "h-[142px]"}`}
+    >
       <span className="text-xs text-[#E9D6F7]">{linha}</span>
       <span className="text-[17px] font-semibold">{titulo}</span>
     </article>
