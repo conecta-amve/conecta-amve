@@ -6,7 +6,7 @@ App dos Embaixadores do Programa Conecta AMVE (Vale Europeu, SC). Responda em po
 
 - Primeiro entregável é PWA, em app.conectaamve.com.br. Sem lojas de aplicativos por enquanto.
 - Três papéis: **Admin** (coordenação geral do projeto, global), **Coordenador** (um por grupo) e **Embaixador** (pode estar em vários grupos). O papel é por grupo: coordenador de um grupo pode ser só embaixador em outro.
-- Cadastro fechado: só entra quem foi convidado. Login por código de 6 dígitos no e-mail, sem senha.
+- Cadastro fechado: só entra quem foi cadastrado. Admin ou coordenador cadastra a pessoa com senha temporária (tela Equipe) e ela cria a própria senha no primeiro acesso. Esqueceu a senha: o coordenador gera uma nova. Não há envio de e-mail no login.
 - Design das telas: canvas em https://claude.ai/artifact/NfX9mA1i1pesVnTqAHrpBR.
 - Proposta técnica completa: https://claude.ai/artifact/2AYPk6DmiEJH9CSs7ZxNKv.
 
@@ -24,8 +24,9 @@ Esta versão do Next.js tem mudanças em relação ao que você conhece (por exe
 4. **Admin não lê conversa direta entre duas pessoas.**
 5. **Contato (e-mail, telefone) só para quem divide grupo** com a pessoa, e para o Admin.
 6. **Calculado não se grava:** não lidas, próximo evento, percentual de presença e progresso de conquistas saem de consultas.
-7. **Segredos nunca entram no Git.** Só `.env.example` com nomes de variáveis.
-8. **Banco muda só por migração** em `supabase/migrations/`, aplicada depois do merge.
+7. **Chave de serviço (`SUPABASE_SERVICE_ROLE_KEY`) só no servidor** e só depois de conferir a permissão de quem pediu com o cliente normal (RLS ou função do banco, como `posso_redefinir_senha`).
+8. **Segredos nunca entram no Git.** Só `.env.example` com nomes de variáveis.
+9. **Banco muda só por migração** em `supabase/migrations/`, aplicada depois do merge.
 
 ## Textos e estilo
 

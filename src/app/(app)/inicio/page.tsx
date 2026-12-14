@@ -19,7 +19,7 @@ export default async function Inicio() {
   ]);
 
   return (
-    <main className="mx-auto w-full max-w-md flex-1 px-6 py-10">
+    <main className="mx-auto w-full max-w-md flex-1 px-6 py-8">
       <h1 className="text-2xl font-extrabold">Olá, {perfil?.nome || "embaixador"}</h1>
       {perfil?.eh_admin ? <p className="mt-1 text-sm text-roxo-claro">Admin</p> : null}
       <h2 className="mt-8 text-sm font-bold text-mutado uppercase">Meus grupos</h2>

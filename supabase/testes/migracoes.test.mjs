@@ -237,5 +237,28 @@ await teste("visitante sem login não lê nada", async () => {
   }
 });
 
+// ---------------------------------------------------------------------------
+// Senha temporária
+// ---------------------------------------------------------------------------
+
+await teste("ninguém tira a própria marca de senha temporária", async () => {
+  await db.query("update public.perfis set senha_temporaria = true where id = $1", [ids.pom]);
+  await falha(() => como(ids.pom, () => db.query("update public.perfis set senha_temporaria = false where id = $1", [ids.pom])), /permission denied/);
+});
+
+await teste("quem pode gerar senha nova", async () => {
+  // Admin: qualquer pessoa, menos ele mesmo.
+  const pode = (quem, alvo) => como(quem, async () => (await linhas("select public.posso_redefinir_senha($1) as ok", [alvo]))[0].ok);
+  assert.equal(await pode(ids.admin, ids.pom), true);
+  assert.equal(await pode(ids.admin, ids.admin), false);
+  // Coordenador de Gaspar: embaixador de Gaspar sim; de Pomerode não; Admin não.
+  assert.equal(await pode(ids.coord, ids.emb), true);
+  assert.equal(await pode(ids.coord, ids.pom), false);
+  await db.query("insert into public.membros_grupo (grupo_id, usuario_id, papel) values ($1, $2, 'embaixador')", [ids.gaspar, ids.admin]);
+  assert.equal(await pode(ids.coord, ids.admin), false);
+  // Embaixador: ninguém.
+  assert.equal(await pode(ids.emb, ids.pom), false);
+});
+
 console.log(`\n${total - falhas} de ${total} testes passaram.`);
 if (falhas) process.exit(1);
