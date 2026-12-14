@@ -34,8 +34,11 @@ body {
   font-family: var(--font-quicksand), system-ui, sans-serif;
 }
 
-h1,
-h2,
-h3 {
-  font-family: var(--font-montserrat), system-ui, sans-serif;
+/* Em camada base para que utilitários como font-corpo possam sobrescrever. */
+@layer base {
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-montserrat), system-ui, sans-serif;
+  }
 }
