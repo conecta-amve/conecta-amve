@@ -3,8 +3,11 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { Avatar } from "@/components/avatar";
+import { CartaoEvento } from "@/components/cartao-evento";
 import { IconeAgenda, IconeBiblioteca, IconeReunioes } from "@/components/icones";
+import { CAMPOS_AGENDA, formatarDia, formatarHora, type ItemAgenda } from "@/lib/eventos";
 import { carregarSessao } from "@/lib/sessao";
+import { criarClienteSupabase } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Início" };
 
@@ -15,10 +18,27 @@ const ATALHOS: { rotulo: string; href?: string; icone?: ReactNode }[] = [
   { rotulo: "Biblioteca", href: "/biblioteca", icone: <IconeBiblioteca /> },
 ];
 
-// Próximo evento, Notícias e Eventos mostram o estado vazio até a migração da Agenda.
+// Próximo evento: o primeiro da "Minha" agenda que ainda não começou. Calculado, nunca gravado.
+// Eventos: os próximos abertos (para todos ou públicos). Notícias entram com a tabela de publicações.
 export default async function Inicio() {
   const sessao = await carregarSessao();
   const nome = sessao?.nome ?? "Embaixador";
+  const agora = new Date().toISOString();
+
+  const supabase = await criarClienteSupabase();
+  const [{ data: proximos }, { data: abertos }] = await Promise.all([
+    supabase.from("agenda").select(CAMPOS_AGENDA).eq("na_minha", true).gte("inicio", agora).order("inicio").limit(1).returns<ItemAgenda[]>(),
+    supabase
+      .from("agenda")
+      .select(CAMPOS_AGENDA)
+      .in("alcance", ["todos", "publico"])
+      .eq("tipo", "evento")
+      .gte("inicio", agora)
+      .order("inicio")
+      .limit(3)
+      .returns<ItemAgenda[]>(),
+  ]);
+  const proximo = proximos?.[0];
 
   return (
     <>
@@ -34,7 +54,13 @@ export default async function Inicio() {
         <h2 id="proximo" className="font-corpo text-[19px] font-medium">
           Próximo evento
         </h2>
-        <p className="text-sm text-mutado">Nada agendado por enquanto. Quando houver reunião ou evento, ele aparece aqui.</p>
+        {proximo ? (
+          <div className="mt-1">
+            <CartaoEvento evento={proximo} />
+          </div>
+        ) : (
+          <p className="text-sm text-mutado">Nada agendado por enquanto. Quando houver reunião ou evento, ele aparece aqui.</p>
+        )}
       </section>
 
       <nav aria-label="Atalhos" className="grid grid-cols-4 gap-4 border-b border-borda px-7 pt-5 pb-6">
@@ -62,22 +88,40 @@ export default async function Inicio() {
         })}
       </nav>
 
-      <Vitrine id="noticias" titulo="Notícias" vazio="As notícias da coordenação aparecem aqui." />
-      <Vitrine id="eventos" titulo="Eventos" vazio="Os eventos abertos aparecem aqui." />
+      <Vitrine id="noticias" titulo="Notícias">
+        <Cartao linha="Em breve" titulo="As notícias da coordenação aparecem aqui." />
+      </Vitrine>
+      <Vitrine id="eventos" titulo="Eventos">
+        {abertos?.length ? (
+          abertos.map((e) => (
+            <Link key={e.id} href="/agenda?filtro=todos">
+              <Cartao linha={`${formatarDia(e.inicio)} · ${formatarHora(e.inicio)}${e.local ? ` · ${e.local}` : ""}`} titulo={e.titulo} />
+            </Link>
+          ))
+        ) : (
+          <Cartao linha="Em breve" titulo="Os eventos abertos aparecem aqui." />
+        )}
+      </Vitrine>
     </>
   );
 }
 
-function Vitrine({ id, titulo, vazio }: { id: string; titulo: string; vazio: string }) {
+function Vitrine({ id, titulo, children }: { id: string; titulo: string; children: ReactNode }) {
   return (
     <section aria-labelledby={id} className="flex flex-col gap-3 px-7 pt-5 pb-2">
       <h2 id={id} className="text-lg font-bold uppercase">
         {titulo}
       </h2>
-      <article className="flex h-[142px] flex-col justify-end gap-1 rounded-[18px] bg-roxo px-5 py-[18px]">
-        <span className="text-xs text-[#E9D6F7]">Em breve</span>
-        <span className="text-[17px] font-semibold">{vazio}</span>
-      </article>
+      {children}
     </section>
+  );
+}
+
+function Cartao({ linha, titulo }: { linha: string; titulo: string }) {
+  return (
+    <article className="flex h-[142px] flex-col justify-end gap-1 rounded-[18px] bg-roxo px-5 py-[18px]">
+      <span className="text-xs text-[#E9D6F7]">{linha}</span>
+      <span className="text-[17px] font-semibold">{titulo}</span>
+    </article>
   );
 }
