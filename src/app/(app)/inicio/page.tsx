@@ -4,8 +4,10 @@ import type { ReactNode } from "react";
 
 import { Avatar } from "@/components/avatar";
 import { CartaoEvento } from "@/components/cartao-evento";
+import { CartaoNoticia } from "@/components/cartao-noticia";
 import { IconeAgenda, IconeBiblioteca, IconeReunioes } from "@/components/icones";
 import { CAMPOS_AGENDA, formatarDia, formatarHora, type ItemAgenda } from "@/lib/eventos";
+import { CAMPOS_NOTICIA, type Noticia } from "@/lib/noticias";
 import { carregarSessao } from "@/lib/sessao";
 import { criarClienteSupabase } from "@/lib/supabase/server";
 
@@ -26,7 +28,7 @@ export default async function Inicio() {
   const agora = new Date().toISOString();
 
   const supabase = await criarClienteSupabase();
-  const [{ data: proximos }, { data: abertos }] = await Promise.all([
+  const [{ data: proximos }, { data: abertos }, { data: noticias }] = await Promise.all([
     supabase.from("agenda").select(CAMPOS_AGENDA).eq("na_minha", true).gte("inicio", agora).order("inicio").limit(1).returns<ItemAgenda[]>(),
     supabase
       .from("agenda")
@@ -37,6 +39,8 @@ export default async function Inicio() {
       .order("inicio")
       .limit(3)
       .returns<ItemAgenda[]>(),
+    // A notícia mais recente que a pessoa pode ver (a RLS filtra gerais e dos grupos dela).
+    supabase.from("publicacoes").select(CAMPOS_NOTICIA).order("criado_em", { ascending: false }).limit(1).returns<Noticia[]>(),
   ]);
   const proximo = proximos?.[0];
 
@@ -89,7 +93,16 @@ export default async function Inicio() {
       </nav>
 
       <Vitrine id="noticias" titulo="Notícias">
-        <Cartao linha="Em breve" titulo="As notícias da coordenação aparecem aqui." />
+        {noticias?.[0] ? (
+          <>
+            <CartaoNoticia noticia={noticias[0]} />
+            <Link href="/noticias" className="self-end text-sm font-semibold text-roxo-claro">
+              Ver todas
+            </Link>
+          </>
+        ) : (
+          <Cartao linha="Notícias" titulo="As notícias da coordenação aparecem aqui." />
+        )}
       </Vitrine>
       <Vitrine id="eventos" titulo="Eventos">
         {abertos?.length ? (

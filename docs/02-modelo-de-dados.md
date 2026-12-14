@@ -14,11 +14,13 @@ Desenho completo (tabelas, RLS, storage, realtime): https://claude.ai/artifact/2
 | `eventos` | Tipo (reunião, evento, lembrete), categorias (Conecta AMVE, CIB, Ecossistema), título, início, local, link, alcance (pessoal, público, todos, grupos, pessoas), quem criou |
 | `eventos_destinos` | Para quem o evento vai: uma linha por grupo ou por pessoa |
 | `presencas` | Resposta antes (vou, talvez, não vou) e check-in no dia; muda só por `responder_presenca` e `registrar_checkin` |
+| `publicacoes` | Notícias: título, texto, capa (bucket `capas`), alcance (todos ou grupos), autor |
+| `publicacoes_grupos` | Grupos de uma notícia com alcance `grupos` |
 | view `agenda` | Eventos que a pessoa vê, com `na_minha` (entra na Minha agenda) e a resposta dela |
 
 ## Próximas migrações
 
 1. Atas: `atas` (uma por reunião)
 2. Mensagens e alertas: `conversas`, `conversa_participantes`, `mensagens`, `alertas`, `push_assinaturas`, `lembretes_enviados`
-3. Conteúdo: `publicacoes`, `biblioteca_itens` e os buckets do Storage
+3. Conteúdo: `biblioteca_itens` e o bucket `biblioteca`
 4. Tarefas e conquistas: `tarefas`, `tarefas_responsaveis`, `conquistas`, `conquistas_usuario`

@@ -3,14 +3,14 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { apagarEvento } from "@/app/(app)/agenda/actions";
-import { IconeAgenda, IconeEquipe, IconeSeta } from "@/components/icones";
+import { IconeAgenda, IconeEquipe, IconeNoticia, IconeSeta } from "@/components/icones";
 import { CAMPOS_AGENDA, formatarDia, formatarHora, inicioDeHoje, NOME_TIPO, type ItemAgenda } from "@/lib/eventos";
 import { carregarSessao } from "@/lib/sessao";
 import { criarClienteSupabase } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Gestão" };
 
-const EM_BREVE = ["Atas e check-in", "Notícias", "Biblioteca", "Tarefas"];
+const EM_BREVE = ["Atas e check-in", "Biblioteca", "Tarefas"];
 
 /**
  * Cadastros de Admin e coordenadores num lugar só. Os mesmos cadastros também
@@ -32,6 +32,12 @@ export default async function Gestao() {
       rotulo: "Novo evento ou reunião",
       detalhe: sessao.ehAdmin ? "Para todos, grupos ou pessoas" : "Para o seu grupo",
       icone: <IconeAgenda className="size-5" />,
+    },
+    {
+      href: "/noticias/nova",
+      rotulo: "Nova notícia",
+      detalhe: sessao.ehAdmin ? "Para todos ou grupos" : "Para o seu grupo",
+      icone: <IconeNoticia />,
     },
     {
       href: "/equipe",

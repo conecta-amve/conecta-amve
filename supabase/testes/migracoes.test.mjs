@@ -421,5 +421,42 @@ await teste("data de nascimento só para quem divide grupo", async () => {
   assert.equal(estranho.length, 0);
 });
 
+// ---------------------------------------------------------------------------
+// Notícias
+// ---------------------------------------------------------------------------
+
+const publicar = (quem, args) =>
+  como(
+    quem,
+    async () =>
+      (await linhas("select public.publicar_noticia(titulo => $1, texto => 'Texto', alcance => $2, grupos => $3) as id", [args.titulo, args.alcance, args.grupos ?? []]))[0].id,
+    { manter: true },
+  );
+const vejoNoticia = async (quem, id) => (await como(quem, () => linhas("select id from public.publicacoes where id = $1", [id]))).length === 1;
+
+await teste("Admin publica para todos ou para grupos", async () => {
+  ids.notTodos = await publicar(ids.admin, { titulo: "Bem-vindos", alcance: "todos" });
+  ids.notPom = await publicar(ids.admin, { titulo: "Só Pomerode", alcance: "grupos", grupos: [ids.pomerode] });
+  assert.equal(await vejoNoticia(ids.emb, ids.notTodos), true);
+  assert.equal(await vejoNoticia(ids.emb, ids.notPom), false);
+  assert.equal(await vejoNoticia(ids.pom, ids.notPom), true);
+});
+
+await teste("coordenador publica só no grupo que coordena", async () => {
+  await falha(() => publicar(ids.coord, { titulo: "Para todos", alcance: "todos" }), /Só o Admin publica/);
+  await falha(() => publicar(ids.coord, { titulo: "Em Pomerode", alcance: "grupos", grupos: [ids.pomerode] }), /grupo que coordena/);
+  ids.notGaspar = await publicar(ids.coord, { titulo: "Reunião confirmada", alcance: "grupos", grupos: [ids.gaspar] });
+  assert.equal(await vejoNoticia(ids.emb, ids.notGaspar), true);
+  assert.equal(await vejoNoticia(ids.pom, ids.notGaspar), false);
+});
+
+await teste("embaixador não publica; só autor e Admin apagam", async () => {
+  await falha(() => publicar(ids.emb, { titulo: "Minha", alcance: "grupos", grupos: [ids.gaspar] }), /Só o Admin publica/);
+  const r = await como(ids.emb, () => db.query("delete from public.publicacoes where id = $1", [ids.notGaspar]));
+  assert.equal(r.affectedRows, 0);
+  const a = await como(ids.admin, () => db.query("delete from public.publicacoes where id = $1", [ids.notGaspar]));
+  assert.equal(a.affectedRows, 1);
+});
+
 console.log(`\n${total - falhas} de ${total} testes passaram.`);
 if (falhas) process.exit(1);
