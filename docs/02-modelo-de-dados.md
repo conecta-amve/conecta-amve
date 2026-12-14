@@ -16,6 +16,8 @@ Desenho completo (tabelas, RLS, storage, realtime): https://claude.ai/artifact/2
 | `presencas` | Resposta antes (vou, talvez, não vou) e check-in no dia; muda só por `responder_presenca` e `registrar_checkin` |
 | `publicacoes` | Notícias: título, texto, capa (bucket `capas`), alcance (todos ou grupos), autor |
 | `publicacoes_grupos` | Grupos de uma notícia com alcance `grupos` |
+| `tarefas` | Título, descrição, prioridade, entrega, quem criou |
+| `tarefas_responsaveis` | Pessoa + tarefa + comentário + concluída em (muda só por `atualizar_minha_tarefa`) |
 | view `agenda` | Eventos que a pessoa vê, com `na_minha` (entra na Minha agenda) e a resposta dela |
 
 ## Próximas migrações
@@ -23,4 +25,4 @@ Desenho completo (tabelas, RLS, storage, realtime): https://claude.ai/artifact/2
 1. Atas: `atas` (uma por reunião)
 2. Mensagens e alertas: `conversas`, `conversa_participantes`, `mensagens`, `alertas`, `push_assinaturas`, `lembretes_enviados`
 3. Conteúdo: `biblioteca_itens` e o bucket `biblioteca`
-4. Tarefas e conquistas: `tarefas`, `tarefas_responsaveis`, `conquistas`, `conquistas_usuario`
+4. Conquistas: `conquistas`, `conquistas_usuario`

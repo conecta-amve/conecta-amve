@@ -47,7 +47,7 @@ export default async function Perfil() {
         opcoes={[
           { rotulo: "Meus dados", href: "/perfil/dados", icone: <IconePessoa /> },
           { rotulo: "Minha agenda", href: "/agenda", icone: <IconeAgenda className="size-5" /> },
-          { rotulo: "Minhas tarefas", href: "/perfil/tarefas", icone: <IconeTarefa /> },
+          { rotulo: "Minhas tarefas", href: "/tarefas", icone: <IconeTarefa /> },
           { rotulo: "Minhas conquistas", href: "/perfil/conquistas", icone: <IconeConquista /> },
           { rotulo: "Mensagens", href: "/mensagens", icone: <IconeMensagem className="size-5" /> },
         ]}
