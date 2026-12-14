@@ -5,7 +5,7 @@ import { IconeAgenda, IconeLocal } from "@/components/icones";
 import { formatarDia, formatarHora, NOME_CATEGORIA, NOME_TIPO, temConfirmacao, type ItemAgenda } from "@/lib/eventos";
 
 /** Evento como no "Próximo evento" do canvas: tipo, título, data, hora, local e confirmação. */
-export function CartaoEvento({ evento, mostrarDia = true }: { evento: ItemAgenda; mostrarDia?: boolean }) {
+export function CartaoEvento({ evento, mostrarDia = true, confirmar = true }: { evento: ItemAgenda; mostrarDia?: boolean; confirmar?: boolean }) {
   return (
     <article className="flex flex-col gap-1">
       <div className="flex items-center gap-2">
@@ -38,7 +38,7 @@ export function CartaoEvento({ evento, mostrarDia = true }: { evento: ItemAgenda
         </a>
       ) : null}
       {evento.descricao ? <p className="mt-1 text-sm whitespace-pre-line text-mutado">{evento.descricao}</p> : null}
-      {temConfirmacao(evento) ? <BotoesPresenca evento={evento.id} atual={evento.minha_resposta} /> : null}
+      {confirmar && temConfirmacao(evento) ? <BotoesPresenca evento={evento.id} atual={evento.minha_resposta} /> : null}
     </article>
   );
 }

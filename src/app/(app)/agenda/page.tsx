@@ -41,7 +41,7 @@ export default async function Agenda({ searchParams }: PageProps<"/agenda">) {
   for (const e of eventos) porDia.set(chaveDia(e.inicio), [...(porDia.get(chaveDia(e.inicio)) ?? []), e]);
 
   return (
-    <div className="px-7 pt-6">
+    <div className="px-6 pt-6">
       <div className="flex items-center justify-between">
         <h1 className="text-xl font-bold">Agenda</h1>
         <Link
