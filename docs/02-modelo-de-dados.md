@@ -11,7 +11,7 @@ Desenho completo (tabelas, RLS, storage, realtime): https://claude.ai/artifact/2
 | `grupos` | Nome, cidade, descrição, foto, ativo |
 | `membros_grupo` | Pessoa + grupo + papel (coordenador ou embaixador); um coordenador por grupo |
 | `convites` | E-mail, nome, papel, grupo, quem convidou, quando foi aceito |
-| `eventos` | Tipo (reunião, evento, lembrete), categorias (Conecta AMVE, CIB, Ecossistema), título, início, local, link, alcance (pessoal, público, todos, grupos, pessoas), quem criou |
+| `eventos` | Tipo (reunião, evento, lembrete), imagem (bucket `eventos`), categorias (Conecta AMVE, CIB, Ecossistema), título, início, local, link, alcance (pessoal, público, todos, grupos, pessoas), quem criou |
 | `eventos_destinos` | Para quem o evento vai: uma linha por grupo ou por pessoa |
 | `presencas` | Resposta antes (vou, talvez, não vou) e check-in no dia; muda só por `responder_presenca` e `registrar_checkin` |
 | `publicacoes` | Notícias: título, texto, capa (bucket `capas`), alcance (todos ou grupos), autor |

@@ -602,5 +602,17 @@ await teste("assinatura de push fica com quem entrou por último no aparelho", a
   await falha(() => como("anon", () => db.query("select public.salvar_push('https://x', 'p', 'a')")), /permission denied/);
 });
 
+await teste("imagem do evento: só quem gerencia o evento põe ou troca", async () => {
+  const id = await criarEvento(ids.coord, { tipo: "evento", titulo: "Feira com foto", alcance: "grupos", grupos: [ids.gaspar] });
+  const url = "https://exemplo.supabase.co/storage/v1/object/public/eventos/x/foto.webp";
+  const mudar = (quem, valor) => como(quem, async () => (await db.query("update public.eventos set imagem_url = $2 where id = $1", [id, valor])).affectedRows);
+  assert.equal(await mudar(ids.emb, url), 0);
+  assert.equal(await mudar(ids.coord, url), 1);
+  await como(ids.coord, () => db.query("update public.eventos set imagem_url = $2 where id = $1", [id, url]), { manter: true });
+  const [e] = await como(ids.emb, () => linhas("select imagem_url from public.agenda where id = $1", [id]));
+  assert.equal(e.imagem_url, url);
+  await falha(() => como(ids.coord, () => db.query("update public.eventos set imagem_url = 'javascript:x' where id = $1", [id])), /check/);
+});
+
 console.log(`\n${total - falhas} de ${total} testes passaram.`);
 if (falhas) process.exit(1);

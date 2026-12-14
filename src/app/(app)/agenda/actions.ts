@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
+import { supabaseUrl } from "@/lib/env";
 import { dispararPush } from "@/lib/push";
 import { criarClienteSupabase } from "@/lib/supabase/server";
 
@@ -54,6 +55,20 @@ function lerCampos(formData: FormData) {
   } as const;
 }
 
+/**
+ * Imagem enviada pelo navegador para a pasta da própria pessoa no bucket "eventos".
+ * undefined: não mexe; null: tira a imagem; texto: URL pública da nova.
+ */
+async function lerImagem(formData: FormData, supabase: Awaited<ReturnType<typeof criarClienteSupabase>>) {
+  if (formData.get("remover_imagem") === "1") return { url: null } as const;
+  const caminho = String(formData.get("imagem") ?? "");
+  if (!caminho) return { url: undefined } as const;
+  const { data } = await supabase.auth.getClaims();
+  const eu = data?.claims?.sub;
+  if (!eu || !caminho.startsWith(`${eu}/`) || caminho.includes("..")) return { erro: "Imagem inválida." } as const;
+  return { url: `${supabaseUrl()}/storage/v1/object/public/eventos/${caminho}` } as const;
+}
+
 function mensagem(error: { code?: string; message: string }) {
   // As mensagens do banco para regra de acesso já são escritas para a tela.
   return ["42501", "23514"].includes(error.code ?? "") ? error.message : "Não foi possível salvar agora.";
@@ -67,13 +82,16 @@ export async function criarEvento(_anterior: ResultadoEvento, formData: FormData
   if (!ALCANCES.includes(alcance)) return { erro: "Escolha para quem é." };
 
   const supabase = await criarClienteSupabase();
-  const { error } = await supabase.rpc("criar_evento", {
+  const imagem = await lerImagem(formData, supabase);
+  if ("erro" in imagem) return { erro: imagem.erro };
+  const { data: novo, error } = await supabase.rpc("criar_evento", {
     ...lido.campos,
     alcance,
     grupos: alcance === "grupos" ? formData.getAll("grupos").map(String) : [],
     pessoas: alcance === "pessoas" ? formData.getAll("pessoas").map(String) : [],
   });
   if (error) return { erro: mensagem(error) };
+  if (imagem.url && novo) await supabase.from("eventos").update({ imagem_url: imagem.url }).eq("id", novo);
 
   dispararPush();
   revalidatePath("/", "layout");
@@ -87,7 +105,10 @@ export async function editarEvento(_anterior: ResultadoEvento, formData: FormDat
   if ("erro" in lido) return { erro: lido.erro };
 
   const supabase = await criarClienteSupabase();
-  const { data, error } = await supabase.from("eventos").update(lido.campos).eq("id", id).select("id");
+  const imagem = await lerImagem(formData, supabase);
+  if ("erro" in imagem) return { erro: imagem.erro };
+  const campos = imagem.url === undefined ? lido.campos : { ...lido.campos, imagem_url: imagem.url };
+  const { data, error } = await supabase.from("eventos").update(campos).eq("id", id).select("id");
   if (error) return { erro: mensagem(error) };
   if (!data?.length) return { erro: "Você não pode editar este evento." };
 

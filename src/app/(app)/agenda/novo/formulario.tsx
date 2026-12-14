@@ -5,6 +5,7 @@ import { useActionState, useState } from "react";
 
 import { criarEvento, editarEvento, type ResultadoEvento } from "@/app/(app)/agenda/actions";
 import { CATEGORIAS } from "@/lib/eventos";
+import { ImagemEvento } from "./imagem-evento";
 
 type Perfil = "admin" | "coordenador" | "embaixador";
 type Item = { id: string; nome: string };
@@ -23,11 +24,12 @@ export type EventoEditavel = {
   lembrar: boolean;
   alcance: string;
   paraQuem: string;
+  imagem: string | null;
 };
 
 const CAMPO =
-  "h-12 w-full rounded-xl border border-borda bg-superficie px-3.5 text-base font-medium text-texto outline-none placeholder:text-mutado focus:border-roxo-claro";
-const ROTULO = "flex flex-col gap-2 text-[13px] font-semibold text-[#BDBDBD]";
+  "block h-12 w-full min-w-0 appearance-none rounded-xl border border-borda bg-superficie px-3.5 text-base font-medium text-texto outline-none placeholder:text-mutado focus:border-roxo-claro";
+const ROTULO = "flex min-w-0 flex-col gap-2 text-[13px] font-semibold text-[#BDBDBD]";
 
 const TIPOS: Record<Perfil, [string, string][]> = {
   embaixador: [["evento", "Evento"], ["lembrete", "Lembrete"]],
@@ -71,11 +73,13 @@ function Chip({ nome, valor, marcado, onChange, children, tipo = "radio" }: {
 }
 
 export function FormularioNovo({
+  usuario,
   perfil,
   grupos,
   pessoas,
   evento,
 }: {
+  usuario: string;
   perfil: Perfil;
   grupos: Item[];
   pessoas: Item[];
@@ -144,6 +148,8 @@ export function FormularioNovo({
             ))}
           </div>
         </fieldset>
+
+        <ImagemEvento usuario={usuario} atual={evento?.imagem} />
 
         <label className={ROTULO}>
           Título
