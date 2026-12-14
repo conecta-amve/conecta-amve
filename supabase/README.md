@@ -7,6 +7,7 @@ Projeto `conecta-amve` (região São Paulo). Cada mudança no banco vira uma mig
 | Arquivo | O que faz |
 | --- | --- |
 | `20261214150000_base_pessoas_grupos_convites.sql` | Perfis, contato, grupos, membros com papel por grupo (um coordenador por grupo), convites, funções de acesso no schema `privado`, gatilho que só aceita conta nova com convite, `definir_admin` e RLS |
+| `20261214170000_senha_temporaria.sql` | `perfis.senha_temporaria` (só o servidor muda) e `posso_redefinir_senha(usuario)`: Admin para qualquer um; coordenador para embaixadores do seu grupo |
 
 ## Regras
 
@@ -14,13 +15,16 @@ Projeto `conecta-amve` (região São Paulo). Cada mudança no banco vira uma mig
 - A API do Supabase usa `pg_safeupdate`: `UPDATE` e `DELETE` sempre com `WHERE`.
 - Migração nova entra com teste novo em `supabase/testes/migracoes.test.mjs` (`npm run test:db`, PGlite, sem Docker).
 
-## Depois de aplicar a primeira migração
+## Como as contas nascem
 
-1. **Primeiro Admin.** No SQL Editor do painel:
-   ```sql
-   insert into public.convites (email, nome, papel) values ('seu@email.com', 'Seu nome', 'admin');
-   ```
-   Depois é só entrar no app com esse e-mail.
-2. **E-mail com código.** Em Authentication > Email Templates > Magic Link, troque o corpo para mostrar o código: `Seu código de acesso ao Conecta AMVE: {{ .Token }}`.
-3. **Endereços.** Em Authentication > URL Configuration, Site URL `https://app.conectaamve.com.br` e, em Redirect URLs, `http://localhost:3000/**`.
-4. **SMTP próprio.** Em Authentication > SMTP Settings, configure o remetente conectaamve@institutogene.org.br. O e-mail padrão do Supabase tem limite baixo por hora.
+1. Admin ou coordenador cadastra a pessoa na tela **Equipe**. O app grava o convite com o login de quem cadastra (RLS e gatilho conferem a permissão) e cria a conta pela chave de serviço, com senha temporária.
+2. O gatilho em `auth.users` cria o perfil e aplica o convite.
+3. No primeiro acesso, o app manda para `/trocar-senha`.
+
+O primeiro Admin nasce de um convite gravado pelo SQL Editor (`insert into public.convites (email, nome, papel) values (..., 'admin')`) e de uma conta criada em Authentication > Users > Add user, com "Auto Confirm User".
+
+## Configuração do painel
+
+- Authentication > Sign In / Providers: desligar **Allow new users to sign up**. As contas só nascem pelo app.
+- Authentication > URL Configuration: Site URL `https://app.conectaamve.com.br`.
+- Vercel: `SUPABASE_SERVICE_ROLE_KEY` nas variáveis do projeto (só servidor).
