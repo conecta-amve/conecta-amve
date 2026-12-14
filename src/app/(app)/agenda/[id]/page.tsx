@@ -8,15 +8,19 @@ import { BotoesPresenca } from "@/components/botoes-presenca";
 import { IconeAgenda, IconeLocal, IconeVoltar } from "@/components/icones";
 import { CAMPOS_AGENDA, formatarDiaLongo, formatarHora, NOME_CATEGORIA, NOME_TIPO, temConfirmacao, type ItemAgenda } from "@/lib/eventos";
 import { criarClienteSupabase } from "@/lib/supabase/server";
+import { type Confirmacao, PainelConfirmacoes } from "./confirmacoes";
 
 export const metadata: Metadata = { title: "Evento" };
 
 /** Detalhe do evento: tudo que não cabe no card da lista. Quem pode ver é decidido pela RLS da view agenda. */
-export default async function EventoPagina({ params }: PageProps<"/agenda/[id]">) {
+export default async function EventoPagina({ params, searchParams }: PageProps<"/agenda/[id]">) {
   const { id } = await params;
+  const { aba, cobrados } = await searchParams;
   const supabase = await criarClienteSupabase();
   const { data: e } = await supabase.from("agenda").select(CAMPOS_AGENDA).eq("id", id).maybeSingle<ItemAgenda>();
   if (!e) notFound();
+  // Só quem organiza recebe linhas (Admin, quem criou, coordenador do grupo). Para os demais vem vazio.
+  const confirmacoes = temConfirmacao(e) ? ((await supabase.rpc("confirmacoes", { evento: e.id })).data as Confirmacao[] | null) : null;
 
   const etiquetas = [
     NOME_TIPO[e.tipo],
@@ -71,6 +75,16 @@ export default async function EventoPagina({ params }: PageProps<"/agenda/[id]">
           <div className="mt-6 text-[16px] leading-relaxed break-words whitespace-pre-line text-[#E6E6E6]">
             <ComLinks texto={e.descricao} />
           </div>
+        ) : null}
+
+        {confirmacoes?.length ? (
+          <PainelConfirmacoes
+            evento={e.id}
+            lista={confirmacoes}
+            aba={aba === "checkin" ? "checkin" : "confirmacoes"}
+            podeCobrar={e.alcance !== "publico"}
+            cobrados={typeof cobrados === "string" ? cobrados : undefined}
+          />
         ) : null}
       </div>
     </article>

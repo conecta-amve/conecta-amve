@@ -627,5 +627,36 @@ await teste("Instagram e LinkedIn: cada um edita o seu, só link https, todos le
   assert.equal(p.linkedin, "https://linkedin.com/in/emb");
 });
 
+await teste("confirmações: só quem organiza vê a lista, e cobrar avisa quem não respondeu", async () => {
+  const lista = (quem, ev) => como(quem, () => linhas("select * from public.confirmacoes($1)", [ev]));
+  const ev = await criarEvento(ids.coord, { tipo: "reuniao", titulo: "Reunião de confirmação", alcance: "grupos", grupos: [ids.gaspar] });
+  await como(ids.emb, () => db.query("select public.responder_presenca($1, 'vou')", [ev]), { manter: true });
+
+  const doCoord = await lista(ids.coord, ev);
+  const emb = doCoord.find((l) => l.usuario_id === ids.emb);
+  assert.equal(emb.resposta, "vou");
+  assert.equal(emb.posso_checkin, true);
+  assert.ok(doCoord.some((l) => l.usuario_id === ids.coord));
+  assert.equal(doCoord.some((l) => l.usuario_id === ids.pom), false);
+  assert.equal((await lista(ids.admin, ev)).length, doCoord.length);
+  assert.equal((await lista(ids.emb, ev)).length, 0);
+  assert.equal((await lista(ids.pom, ev)).length, 0);
+
+  await falha(() => como(ids.emb, () => db.query("select public.cobrar_resposta($1)", [ev])), /organiza/);
+  const [{ n }] = await como(ids.coord, () => linhas("select public.cobrar_resposta($1) as n", [ev]), { manter: true });
+  assert.equal(n, doCoord.filter((l) => !l.resposta && l.usuario_id !== ids.coord).length);
+  assert.equal((await meusAlertas(ids.emb, "reuniao", ev))[0].titulo, "Nova reunião: Reunião de confirmação");
+
+  const geral = await criarEvento(ids.admin, { tipo: "evento", titulo: "Encontro de todos", alcance: "todos" });
+  const doAdmin = await lista(ids.admin, geral);
+  assert.ok(doAdmin.some((l) => l.usuario_id === ids.pom));
+  const doCoordGeral = await lista(ids.coord, geral);
+  assert.equal(doCoordGeral.some((l) => l.usuario_id === ids.pom), false);
+  assert.ok(doCoordGeral.some((l) => l.usuario_id === ids.emb));
+  const [{ n: cobrados }] = await como(ids.admin, () => linhas("select public.cobrar_resposta($1) as n", [geral]), { manter: true });
+  assert.ok(cobrados >= 1);
+  assert.equal((await meusAlertas(ids.pom, "reuniao", geral))[0].titulo, "Confirme sua presença: Encontro de todos");
+});
+
 console.log(`\n${total - falhas} de ${total} testes passaram.`);
 if (falhas) process.exit(1);

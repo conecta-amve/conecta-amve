@@ -124,3 +124,26 @@ export async function apagarEvento(formData: FormData) {
   await supabase.from("eventos").delete().eq("id", evento);
   revalidatePath("/", "layout");
 }
+
+const SITUACOES = ["presente", "ausente", "justificado"];
+
+/** Renova o alerta do evento para quem ainda não respondeu. A função do banco diz quem pode. */
+export async function cobrarResposta(formData: FormData) {
+  const evento = String(formData.get("evento") ?? "");
+  const supabase = await criarClienteSupabase();
+  const { data, error } = await supabase.rpc("cobrar_resposta", { evento });
+  if (!error) dispararPush();
+  redirect(`/agenda/${evento}?aba=confirmacoes&cobrados=${error ? "erro" : Number(data ?? 0)}`);
+}
+
+/** Check-in no dia: presente, ausente ou justificado. Tocar de novo na mesma situação desfaz. */
+export async function registrarCheckin(formData: FormData) {
+  const evento = String(formData.get("evento") ?? "");
+  const usuario = String(formData.get("usuario") ?? "");
+  const situacao = String(formData.get("situacao") ?? "");
+  const atual = String(formData.get("atual") ?? "");
+  if (!evento || !usuario || !SITUACOES.includes(situacao)) return;
+  const supabase = await criarClienteSupabase();
+  await supabase.rpc("registrar_checkin", { evento, usuario, situacao: situacao === atual ? null : situacao });
+  revalidatePath(`/agenda/${evento}`);
+}
