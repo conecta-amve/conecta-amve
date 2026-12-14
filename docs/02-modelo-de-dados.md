@@ -11,10 +11,14 @@ Desenho completo (tabelas, RLS, storage, realtime): https://claude.ai/artifact/2
 | `grupos` | Nome, cidade, descrição, foto, ativo |
 | `membros_grupo` | Pessoa + grupo + papel (coordenador ou embaixador); um coordenador por grupo |
 | `convites` | E-mail, nome, papel, grupo, quem convidou, quando foi aceito |
+| `eventos` | Tipo (reunião, evento, lembrete), título, início, local, link, alcance (pessoal, público, todos, grupos, pessoas), quem criou |
+| `eventos_destinos` | Para quem o evento vai: uma linha por grupo ou por pessoa |
+| `presencas` | Resposta antes (vou, talvez, não vou) e check-in no dia; muda só por `responder_presenca` e `registrar_checkin` |
+| view `agenda` | Eventos que a pessoa vê, com `na_minha` (entra na Minha agenda) e a resposta dela |
 
 ## Próximas migrações
 
-1. Agenda e reuniões: `eventos`, `eventos_destinos`, `atas`, `presencas`
+1. Atas: `atas` (uma por reunião)
 2. Mensagens e alertas: `conversas`, `conversa_participantes`, `mensagens`, `alertas`, `push_assinaturas`, `lembretes_enviados`
 3. Conteúdo: `publicacoes`, `biblioteca_itens` e os buckets do Storage
 4. Tarefas e conquistas: `tarefas`, `tarefas_responsaveis`, `conquistas`, `conquistas_usuario`

@@ -1,0 +1,59 @@
+// Tipos e formatação da agenda. Horários sempre no fuso de Santa Catarina.
+
+export const FUSO = "America/Sao_Paulo";
+
+export type Tipo = "reuniao" | "evento" | "lembrete";
+export type Alcance = "pessoal" | "publico" | "todos" | "grupos" | "pessoas";
+export type Resposta = "vou" | "talvez" | "nao_vou";
+
+export type ItemAgenda = {
+  id: string;
+  tipo: Tipo;
+  titulo: string;
+  descricao: string | null;
+  inicio: string;
+  fim: string | null;
+  local: string | null;
+  link_online: string | null;
+  alcance: Alcance;
+  criado_por: string | null;
+  na_minha: boolean;
+  grupos: string[];
+  minha_resposta: Resposta | null;
+};
+
+export const CAMPOS_AGENDA =
+  "id, tipo, titulo, descricao, inicio, fim, local, link_online, alcance, criado_por, na_minha, grupos, minha_resposta";
+
+export const NOME_TIPO: Record<Tipo, string> = { reuniao: "Reunião", evento: "Evento", lembrete: "Lembrete" };
+
+export const RESPOSTAS: { valor: Resposta; rotulo: string }[] = [
+  { valor: "vou", rotulo: "Vou" },
+  { valor: "talvez", rotulo: "Talvez" },
+  { valor: "nao_vou", rotulo: "Não vou" },
+];
+
+const dia = new Intl.DateTimeFormat("pt-BR", { timeZone: FUSO, day: "2-digit", month: "2-digit" });
+const diaLongo = new Intl.DateTimeFormat("pt-BR", { timeZone: FUSO, weekday: "long", day: "numeric", month: "long" });
+const chave = new Intl.DateTimeFormat("en-CA", { timeZone: FUSO, year: "numeric", month: "2-digit", day: "2-digit" });
+const hora = new Intl.DateTimeFormat("pt-BR", { timeZone: FUSO, hour: "2-digit", minute: "2-digit" });
+
+/** 16/01 */
+export const formatarDia = (iso: string) => dia.format(new Date(iso));
+/** sexta-feira, 16 de janeiro */
+export const formatarDiaLongo = (iso: string) => diaLongo.format(new Date(iso));
+/** 2027-01-16, para agrupar por dia */
+export const chaveDia = (iso: string) => chave.format(new Date(iso));
+/** 8h30 */
+export function formatarHora(iso: string) {
+  const [h, m] = hora.format(new Date(iso)).split(":");
+  return m === "00" ? `${Number(h)}h` : `${Number(h)}h${m}`;
+}
+
+/** Início do dia de hoje no fuso local, em ISO, para listar só o que vem pela frente. */
+export function inicioDeHoje() {
+  return new Date(`${chave.format(new Date())}T00:00:00-03:00`).toISOString();
+}
+
+/** Tem confirmação de presença? Compromisso pessoal e lembrete não têm. */
+export const temConfirmacao = (e: Pick<ItemAgenda, "alcance" | "tipo">) => e.alcance !== "pessoal" && e.tipo !== "lembrete";

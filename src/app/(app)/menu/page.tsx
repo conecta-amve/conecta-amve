@@ -30,10 +30,10 @@ export default async function Menu() {
   ];
   if (sessao?.veEquipe) {
     opcoes.push({
-      rotulo: "Equipe",
-      href: "/equipe",
+      rotulo: "Gestão",
+      href: "/gestao",
       icone: <IconeEquipe />,
-      detalhe: sessao.ehAdmin ? "Grupos, pessoas e senhas" : "Pessoas e senhas do seu grupo",
+      detalhe: sessao.ehAdmin ? "Cadastros do programa" : "Cadastros do seu grupo",
     });
   }
   opcoes.push({ rotulo: "Sobre o app", href: "/sobre", icone: <IconeInfo />, neutro: true });

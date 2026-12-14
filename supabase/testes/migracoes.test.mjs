@@ -260,5 +260,117 @@ await teste("quem pode gerar senha nova", async () => {
   assert.equal(await pode(ids.emb, ids.pom), false);
 });
 
+// ---------------------------------------------------------------------------
+// Eventos e presença
+// Estado aqui: coord coordena Gaspar; emb e admin são embaixadores em Gaspar; pom é embaixador em Pomerode.
+// ---------------------------------------------------------------------------
+
+const criarEvento = (quem, args) =>
+  como(
+    quem,
+    async () =>
+      (
+        await linhas(
+          `select public.criar_evento(tipo => $1, titulo => $2, inicio => $3, alcance => $4, grupos => $5, pessoas => $6) as id`,
+          [args.tipo, args.titulo, args.inicio ?? "2027-01-16 08:30-03", args.alcance, args.grupos ?? [], args.pessoas ?? []],
+        )
+      )[0].id,
+    { manter: true },
+  );
+const vejo = async (quem, evento) =>
+  (await como(quem, () => linhas("select id from public.eventos where id = $1", [evento]))).length === 1;
+
+await teste("qualquer pessoa cria compromisso pessoal, e só ela vê", async () => {
+  ids.evPessoal = await criarEvento(ids.emb, { tipo: "lembrete", titulo: "Ligar para a Lince", alcance: "pessoal" });
+  assert.equal(await vejo(ids.emb, ids.evPessoal), true);
+  assert.equal(await vejo(ids.coord, ids.evPessoal), false);
+  assert.equal(await vejo(ids.admin, ids.evPessoal), false);
+});
+
+await teste("reunião não pode ser pessoal", async () => {
+  await falha(() => criarEvento(ids.emb, { tipo: "reuniao", titulo: "Reunião", alcance: "pessoal" }), /Reunião precisa/);
+});
+
+await teste("embaixador não cria evento para grupo, todos ou pessoas", async () => {
+  await falha(() => criarEvento(ids.emb, { tipo: "evento", titulo: "Festa", alcance: "grupos", grupos: [ids.gaspar] }), /coordenador/);
+  await falha(() => criarEvento(ids.emb, { tipo: "evento", titulo: "Festa", alcance: "todos" }), /Só o Admin/);
+  await falha(() => criarEvento(ids.coord, { tipo: "evento", titulo: "Festa", alcance: "pessoas", pessoas: [ids.emb] }), /Só o Admin/);
+});
+
+await teste("coordenador agenda reunião do seu grupo, não de outro", async () => {
+  await falha(
+    () => criarEvento(ids.coord, { tipo: "reuniao", titulo: "Reunião Pomerode", alcance: "grupos", grupos: [ids.pomerode] }),
+    /grupo que coordena/,
+  );
+  assert.equal((await linhas("select count(*)::int as n from public.eventos where titulo = 'Reunião Pomerode'"))[0].n, 0);
+  ids.reuniao = await criarEvento(ids.coord, { tipo: "reuniao", titulo: "Reunião embaixadores Gaspar", alcance: "grupos", grupos: [ids.gaspar] });
+  assert.equal(await vejo(ids.emb, ids.reuniao), true);
+  assert.equal(await vejo(ids.pom, ids.reuniao), false);
+  assert.equal(await vejo(ids.admin, ids.reuniao), true);
+});
+
+await teste("grupo sem nenhum grupo escolhido não é aceito", async () => {
+  await falha(() => criarEvento(ids.coord, { tipo: "reuniao", titulo: "Sem grupo", alcance: "grupos" }), /pelo menos um grupo/);
+});
+
+await teste("Admin escolhe o público: todos, público ou pessoas", async () => {
+  ids.evTodos = await criarEvento(ids.admin, { tipo: "evento", titulo: "Encontro geral", alcance: "todos" });
+  ids.evPublico = await criarEvento(ids.admin, { tipo: "evento", titulo: "Palestra aberta", alcance: "publico" });
+  ids.evPessoa = await criarEvento(ids.admin, { tipo: "reuniao", titulo: "Conversa com Pomerode", alcance: "pessoas", pessoas: [ids.pom] });
+  assert.equal(await vejo(ids.pom, ids.evTodos), true);
+  assert.equal(await vejo(ids.pom, ids.evPublico), true);
+  assert.equal(await vejo(ids.pom, ids.evPessoa), true);
+  assert.equal(await vejo(ids.emb, ids.evPessoa), false);
+});
+
+await teste("público só entra na minha agenda quando eu digo que vou", async () => {
+  const naMinha = async () =>
+    (await como(ids.pom, () => linhas("select na_minha from public.agenda where id = $1", [ids.evPublico])))[0].na_minha;
+  assert.equal(await naMinha(), false);
+  await como(ids.pom, () => db.query("select public.responder_presenca($1, 'vou')", [ids.evPublico]), { manter: true });
+  assert.equal(await naMinha(), true);
+  const todos = await como(ids.pom, () => linhas("select na_minha from public.agenda where id = $1", [ids.evTodos]));
+  assert.equal(todos[0].na_minha, true);
+});
+
+await teste("só quem criou edita; Admin edita o que não é pessoal", async () => {
+  const editar = (quem, ev) => como(quem, () => db.query("update public.eventos set titulo = 'Novo título' where id = $1", [ev]));
+  assert.equal((await editar(ids.emb, ids.reuniao)).affectedRows, 0);
+  assert.equal((await editar(ids.coord, ids.reuniao)).affectedRows, 1);
+  assert.equal((await editar(ids.admin, ids.reuniao)).affectedRows, 1);
+  assert.equal((await editar(ids.admin, ids.evPessoal)).affectedRows, 0);
+  await falha(() => como(ids.coord, () => db.query("update public.eventos set alcance = 'todos' where id = $1", [ids.reuniao])), /permission denied/);
+});
+
+await teste("confirmação: cada um responde a sua, só do que vê", async () => {
+  await como(ids.emb, () => db.query("select public.responder_presenca($1, 'talvez')", [ids.reuniao]), { manter: true });
+  await falha(() => como(ids.pom, () => db.query("select public.responder_presenca($1, 'vou')", [ids.reuniao])), /não encontrado/);
+  await falha(() => como(ids.emb, () => db.query("insert into public.presencas (evento_id, usuario_id, resposta) values ($1, $2, 'vou')", [ids.reuniao, ids.pom])), /permission denied/);
+  await falha(() => como(ids.emb, () => db.query("select public.responder_presenca($1, 'vou')", [ids.evPessoal])), /pessoal/);
+});
+
+await teste("quem vê as confirmações da reunião", async () => {
+  const n = async (quem) => (await como(quem, () => linhas("select usuario_id from public.presencas where evento_id = $1", [ids.reuniao]))).length;
+  assert.equal(await n(ids.coord), 1);
+  assert.equal(await n(ids.admin), 1);
+  assert.equal(await n(ids.emb), 1);
+  assert.equal(await n(ids.pom), 0);
+});
+
+await teste("check-in: coordenador do grupo ou Admin, nunca o embaixador", async () => {
+  await como(ids.coord, () => db.query("select public.registrar_checkin($1, $2, 'presente')", [ids.reuniao, ids.emb]), { manter: true });
+  const [p] = await linhas("select resposta, checkin, checkin_por from public.presencas where evento_id = $1 and usuario_id = $2", [ids.reuniao, ids.emb]);
+  assert.deepEqual(p, { resposta: "talvez", checkin: "presente", checkin_por: ids.coord });
+  await falha(() => como(ids.emb, () => db.query("select public.registrar_checkin($1, $2, 'presente')", [ids.reuniao, ids.emb])), /Só o Admin/);
+  await falha(() => como(ids.coord, () => db.query("select public.registrar_checkin($1, $2, 'presente')", [ids.evPessoa, ids.pom])), /Só o Admin/);
+  await como(ids.admin, () => db.query("select public.registrar_checkin($1, $2, 'ausente')", [ids.evPessoa, ids.pom]));
+});
+
+await teste("visitante sem login não lê a agenda", async () => {
+  for (const tabela of ["eventos", "eventos_destinos", "presencas", "agenda"]) {
+    await falha(() => como("anon", () => db.query(`select * from public.${tabela}`)), /permission denied/);
+  }
+});
+
 console.log(`\n${total - falhas} de ${total} testes passaram.`);
 if (falhas) process.exit(1);
