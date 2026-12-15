@@ -35,6 +35,7 @@ export default async function Menu() {
     { rotulo: "Alertas", href: "/alertas", icone: <IconeAlerta className="size-5" /> },
     { rotulo: "Biblioteca", href: "/biblioteca", icone: <IconeBiblioteca className="size-5" /> },
     { rotulo: "Programa 2027", href: "/programa", icone: <IconeConquista />, detalhe: "Objetivos, prioridades e frentes" },
+    { rotulo: "Metas 2027", href: "/metas", icone: <IconeConquista />, detalhe: "Onde cada grupo está" },
   ];
   if (sessao?.veEquipe) {
     opcoes.push({

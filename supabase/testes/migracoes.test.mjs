@@ -770,5 +770,36 @@ await teste("programa 2027: todos leem, só o Admin cadastra, edita e apaga", as
   assert.equal((await linhas("select id from public.programa_itens where id = $1", [nova.id])).length, 0);
 });
 
+await teste("metas: painel por grupo para todos, só o Admin cadastra e lança o realizado", async () => {
+  const ano = new Date().getFullYear();
+  const iniciais = await linhas("select titulo, indicador, alvo_padrao from public.metas order by ordem");
+  assert.equal(iniciais.length, 9);
+  assert.equal(iniciais.find((m) => m.indicador === "presenca_media").alvo_padrao, "70");
+
+  await falha(() => como(ids.coord, () => db.query("insert into public.metas (titulo) values ('Meta do coord')")), /row-level security/);
+  const [reun] = await como(ids.admin, () => linhas("insert into public.metas (titulo, indicador, alvo_padrao, ano) values ('Reuniões teste', 'reunioes', 11, $1) returning id", [ano]), { manter: true });
+  const [manual] = await como(ids.admin, () => linhas("insert into public.metas (titulo, alvo_padrao, ano) values ('Empresas teste', 5, $1) returning id", [ano]), { manter: true });
+
+  // Só o Admin lança alvo e realizado do grupo.
+  await falha(() => como(ids.coord, () => db.query("insert into public.metas_grupos (meta_id, grupo_id, realizado) values ($1, $2, 3)", [manual.id, ids.gaspar])), /row-level security/);
+  await como(ids.admin, () => db.query("insert into public.metas_grupos (meta_id, grupo_id, alvo, realizado) values ($1, $2, 8, 3)", [manual.id, ids.gaspar]), { manter: true });
+
+  // Qualquer logado vê o painel inteiro, de todos os grupos.
+  const painel = await como(ids.pom, () => linhas("select * from public.painel_metas()"));
+  const de = (meta, grupo) => painel.find((r) => r.meta_id === meta && r.grupo_id === grupo);
+  assert.ok(Number(de(reun.id, ids.gaspar).realizado) >= 1);
+  assert.equal(de(reun.id, ids.gaspar).alvo, "11");
+  assert.equal(de(manual.id, ids.gaspar).alvo, "8");
+  assert.equal(de(manual.id, ids.gaspar).realizado, "3");
+  assert.equal(de(manual.id, ids.pomerode).alvo, "5");
+  assert.equal(de(manual.id, ids.pomerode).realizado, null);
+  await falha(() => db.query("select * from public.painel_metas()"), /Entre para ver/);
+
+  // Meta desativada sai do painel.
+  await como(ids.admin, () => db.query("update public.metas set ativo = false where id = $1", [manual.id]), { manter: true });
+  const depois = await como(ids.pom, () => linhas("select * from public.painel_metas() where meta_id = $1", [manual.id]));
+  assert.equal(depois.length, 0);
+});
+
 console.log(`\n${total - falhas} de ${total} testes passaram.`);
 if (falhas) process.exit(1);

@@ -29,11 +29,16 @@ export default async function Programa() {
       <p className="mt-2 text-sm text-mutado">
         {objetivos.length} objetivos, {prioridades.length} prioridades e {frentes.length} frentes de ação.
       </p>
-      {sessao?.ehAdmin ? (
-        <Link href="/gestao/programa" className="mt-3 inline-flex h-9 items-center rounded-full border border-borda px-4 text-xs font-semibold">
-          Editar o Programa
+      <div className="mt-3 flex flex-wrap gap-2">
+        <Link href="/metas" className="inline-flex h-9 items-center rounded-full bg-roxo px-4 text-xs font-semibold text-white">
+          Ver as metas
         </Link>
-      ) : null}
+        {sessao?.ehAdmin ? (
+          <Link href="/gestao/programa" className="inline-flex h-9 items-center rounded-full border border-borda px-4 text-xs font-semibold">
+            Editar o Programa
+          </Link>
+        ) : null}
+      </div>
 
       {cidades.length || programa.length ? (
         <section aria-labelledby="papeis" className="mt-8">
