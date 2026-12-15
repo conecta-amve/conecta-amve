@@ -17,9 +17,9 @@ export default async function Noticias() {
   return (
     <div className="px-7 pt-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-bold">Notícias</h1>
+        <h1 className="text-xl font-semibold">Notícias</h1>
         {sessao?.veEquipe ? (
-          <Link href="/noticias/nova" aria-label="Nova notícia" className="flex size-11 items-center justify-center rounded-full bg-roxo text-2xl leading-none font-bold">
+          <Link href="/noticias/nova" aria-label="Nova notícia" className="flex size-11 items-center justify-center rounded-full bg-roxo text-2xl leading-none font-semibold">
             +
           </Link>
         ) : null}

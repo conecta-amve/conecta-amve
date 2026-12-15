@@ -60,7 +60,7 @@ export default async function EditarPessoaPagina({ params, searchParams }: PageP
       <div className="mt-1 flex items-center gap-3 px-2">
         <Avatar nome={nome} foto={pessoa.foto_url} tamanho="p" />
         <div className="flex min-w-0 flex-1 flex-col">
-          <h1 className="truncate text-xl font-bold">{nome}</h1>
+          <h1 className="truncate text-xl font-semibold">{nome}</h1>
           <span className="text-xs text-mutado">
             {pessoa.primeiro_acesso_em ? `1º acesso: ${formatarDataHora(pessoa.primeiro_acesso_em)}` : "Ainda não entrou no app"}
           </span>
@@ -123,7 +123,7 @@ export default async function EditarPessoaPagina({ params, searchParams }: PageP
 
       {eu ? null : (
         <section className="mt-8 rounded-2xl p-5 ring-1 ring-erro/50">
-          <h2 className="font-bold text-erro">Excluir pessoa</h2>
+          <h2 className="font-semibold text-erro">Excluir pessoa</h2>
           <p className="mt-1 text-sm text-mutado">
             Apaga a conta e tira a pessoa dos grupos, tarefas e conversas. O que ela já escreveu ou publicou (mensagens, eventos, notícias) fica sem autor. Não dá para desfazer.
           </p>

@@ -74,7 +74,7 @@ export function BotaoMensagens() {
     <Link
       href="/mensagens"
       aria-label={mensagens ? "Mensagens, há mensagens não lidas" : "Mensagens"}
-      className="relative flex size-[46px] items-center justify-center rounded-full bg-linha"
+      className="relative flex size-[46px] items-center justify-center rounded-full border border-borda bg-superficie"
     >
       <IconeMensagem />
       {mensagens ? <PontoRosa /> : null}

@@ -27,7 +27,7 @@ export default async function NoticiaPagina({ params }: PageProps<"/noticias/[id
           <IconeVoltar className="size-5" /> Notícias
         </Link>
         <p className="text-xs text-mutado">{formatarData(n.criado_em)}</p>
-        <h1 className="mt-1 text-2xl leading-tight font-bold">{n.titulo}</h1>
+        <h1 className="mt-1 text-[22px] leading-tight font-semibold">{n.titulo}</h1>
         <div className="mt-4 text-[16px] leading-relaxed whitespace-pre-line text-texto-2">{n.texto}</div>
         {possoApagar ? (
           <details className="group mt-8">

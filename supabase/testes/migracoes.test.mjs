@@ -711,5 +711,25 @@ await teste("gestão: primeiro acesso gravado uma vez, Admin edita contato e só
   assert.equal((await linhas("select 1 from public.perfis where id = $1", [ids.emb])).length, 0);
 });
 
+await teste("resumos: grupo só para quem é dele, respostas só para quem vê o evento", async () => {
+  const ano = new Date().getFullYear();
+  const passada = await criarEvento(ids.coord, { tipo: "reuniao", titulo: "Reunião passada", alcance: "grupos", grupos: [ids.gaspar], inicio: `${ano}-01-02 08:30-03` });
+  await criarEvento(ids.coord, { tipo: "reuniao", titulo: "Reunião futura", alcance: "grupos", grupos: [ids.gaspar], inicio: `${ano}-12-31 23:00-03` });
+  await como(ids.coord, () => db.query("select public.registrar_checkin($1, $2, 'presente')", [passada, ids.admin]), { manter: true });
+  await como(ids.coord, () => db.query("select public.registrar_checkin($1, $2, 'ausente')", [passada, ids.coord]), { manter: true });
+
+  const [r] = await como(ids.admin, () => linhas("select * from public.resumo_grupo($1)", [ids.gaspar]));
+  assert.ok(r.reunioes_ano >= 2);
+  assert.ok(r.reunioes_feitas >= 1);
+  assert.equal(r.presenca_media, 50);
+  await falha(() => como(ids.pom, () => db.query("select * from public.resumo_grupo($1)", [ids.gaspar])), /Só quem é do grupo/);
+
+  await como(ids.admin, () => db.query("select public.responder_presenca($1, 'vou')", [passada]), { manter: true });
+  const [c] = await como(ids.coord, () => linhas("select * from public.resumo_respostas($1)", [passada]));
+  assert.equal(c.vou, 1);
+  assert.equal(c.talvez, 0);
+  await falha(() => como(ids.pom, () => db.query("select * from public.resumo_respostas($1)", [passada])), /não encontrado/);
+});
+
 console.log(`\n${total - falhas} de ${total} testes passaram.`);
 if (falhas) process.exit(1);

@@ -25,8 +25,8 @@ export default async function Mensagens() {
   return (
     <div className="px-6 pt-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-bold">Mensagens</h1>
-        <Link href="/mensagens/nova" aria-label="Nova conversa" className="flex size-11 items-center justify-center rounded-full bg-roxo text-2xl leading-none font-bold">
+        <h1 className="text-xl font-semibold">Mensagens</h1>
+        <Link href="/mensagens/nova" aria-label="Nova conversa" className="flex size-11 items-center justify-center rounded-full bg-roxo text-2xl leading-none font-semibold">
           +
         </Link>
       </div>
@@ -36,7 +36,7 @@ export default async function Mensagens() {
           <li key={c.id}>
             <Link href={`/mensagens/${c.id}`} className="flex items-center gap-3 py-3">
               {c.tipo === "grupo" ? (
-                <span aria-hidden="true" className="flex size-[46px] shrink-0 items-center justify-center rounded-full bg-roxo text-sm font-bold">
+                <span aria-hidden="true" className="flex size-[46px] shrink-0 items-center justify-center rounded-full bg-roxo text-sm font-semibold">
                   {(c.titulo ?? "G").slice(0, 2).toUpperCase()}
                 </span>
               ) : (
@@ -44,7 +44,7 @@ export default async function Mensagens() {
               )}
               <div className="min-w-0 flex-1">
                 <div className="flex items-baseline justify-between gap-2">
-                  <p className={`truncate font-corpo text-[16px] ${c.nao_lidas ? "font-bold" : "font-semibold"}`}>
+                  <p className={`truncate font-corpo text-[16px] ${c.nao_lidas ? "font-semibold" : "font-semibold"}`}>
                     {c.tipo === "grupo" ? `Grupo ${c.titulo}` : c.titulo || "Sem nome"}
                   </p>
                   {c.ultima_em ? <span className="shrink-0 text-xs text-mutado">{quandoCurto(c.ultima_em)}</span> : null}
@@ -52,7 +52,7 @@ export default async function Mensagens() {
                 <div className="flex items-center justify-between gap-2">
                   <p className={`truncate text-sm ${c.nao_lidas ? "text-texto" : "text-mutado"}`}>{c.ultima_texto ?? "Nenhuma mensagem ainda."}</p>
                   {c.nao_lidas ? (
-                    <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-[#F87D73] px-1.5 text-[11px] font-bold text-[#0F0E0E]">
+                    <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-[#F87D73] px-1.5 text-[11px] font-semibold text-[#0F0E0E]">
                       {c.nao_lidas}
                     </span>
                   ) : null}

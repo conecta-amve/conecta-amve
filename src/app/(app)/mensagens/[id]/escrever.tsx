@@ -32,7 +32,7 @@ export function Escrever({ conversa }: { conversa: string }) {
         }}
         className="max-h-32 min-h-11 flex-1 resize-none rounded-2xl bg-superficie px-4 py-2.5 text-base text-texto ring-1 ring-borda outline-none ring-inset placeholder:text-mutado focus:ring-roxo-claro"
       />
-      <button type="submit" className="h-11 shrink-0 rounded-full bg-roxo px-4 text-sm font-bold">
+      <button type="submit" className="h-11 shrink-0 rounded-full bg-roxo px-4 text-sm font-semibold">
         Enviar
       </button>
     </form>

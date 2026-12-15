@@ -62,7 +62,7 @@ export function PainelConfirmacoes({
           <ul className="mt-4 grid grid-cols-4 gap-2 text-center">
             {grupos.map((g) => (
               <li key={g.titulo} className="rounded-xl bg-superficie py-2">
-                <span className="block text-xl font-bold">{g.pessoas.length}</span>
+                <span className="block text-xl font-semibold">{g.pessoas.length}</span>
                 <span className="text-[11px] text-mutado">{g.titulo}</span>
               </li>
             ))}

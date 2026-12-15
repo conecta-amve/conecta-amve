@@ -55,7 +55,7 @@ export default async function Gestao() {
 
   return (
     <div className="px-5 pt-6">
-      <h1 className="px-2 text-xl font-bold">Gestão</h1>
+      <h1 className="px-2 text-xl font-semibold">Gestão</h1>
       <p className="px-2 pt-1 text-sm text-mutado">{sessao.ehAdmin ? "Você é Admin: vê os cadastros de todo o programa." : "Cadastros dos grupos que você coordena."}</p>
 
       <nav aria-label="Cadastros" className="mt-4 flex flex-col">

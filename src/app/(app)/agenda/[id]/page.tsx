@@ -43,7 +43,7 @@ export default async function EventoPagina({ params, searchParams }: PageProps<"
           ) : null}
         </div>
         <p className="text-xs text-mutado">{etiquetas.join(" · ")}</p>
-        <h1 className="mt-1 text-2xl leading-tight font-bold">{e.titulo}</h1>
+        <h1 className="mt-1 text-[22px] leading-tight font-semibold">{e.titulo}</h1>
 
         <p className="mt-4 flex items-center gap-2 text-[17px]">
           <IconeAgenda className="size-6 shrink-0" />
