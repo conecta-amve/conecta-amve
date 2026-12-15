@@ -6,6 +6,7 @@ import {
   IconeAjustes,
   IconeAlerta,
   IconeBiblioteca,
+  IconeConquista,
   IconeEquipe,
   IconeInfo,
   IconeMensagem,
@@ -33,6 +34,7 @@ export default async function Menu() {
     { rotulo: "Mensagens", href: "/mensagens", icone: <IconeMensagem className="size-5" /> },
     { rotulo: "Alertas", href: "/alertas", icone: <IconeAlerta className="size-5" /> },
     { rotulo: "Biblioteca", href: "/biblioteca", icone: <IconeBiblioteca className="size-5" /> },
+    { rotulo: "Programa 2027", href: "/programa", icone: <IconeConquista />, detalhe: "Objetivos, prioridades e frentes" },
   ];
   if (sessao?.veEquipe) {
     opcoes.push({

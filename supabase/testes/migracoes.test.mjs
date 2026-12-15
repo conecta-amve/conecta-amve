@@ -751,5 +751,24 @@ await teste("formatos de evento: só o Admin cadastra, todos leem, quem edita o 
   assert.equal((await linhas("select formato_id from public.eventos where id = $1", [cafe]))[0].formato_id, null);
 });
 
+await teste("programa 2027: todos leem, só o Admin cadastra, edita e apaga", async () => {
+  const objetivos = await como(ids.emb, () => linhas("select titulo from public.programa_itens where secao = 'objetivo' order by ordem"));
+  assert.equal(objetivos.length, 5);
+  assert.equal(objetivos[0].titulo, "Gerar valor aos embaixadores");
+  await falha(() => como(ids.coord, () => db.query("insert into public.programa_itens (secao, titulo) values ('frente', 'Frente do coord')")), /row-level security/);
+  await falha(() => como(ids.admin, () => db.query("insert into public.programa_itens (secao, titulo) values ('custo', 'Fora do app')")), /check constraint/);
+  const [nova] = await como(ids.admin, () => linhas("insert into public.programa_itens (secao, titulo, ordem) values ('frente', 'Nova frente', 7) returning id, atualizado_em"), { manter: true });
+  // Coordenador não edita nem apaga: a RLS ignora a linha.
+  await como(ids.coord, () => db.query("update public.programa_itens set titulo = 'X' where id = $1", [nova.id]), { manter: true });
+  await como(ids.coord, () => db.query("delete from public.programa_itens where id = $1", [nova.id]), { manter: true });
+  assert.equal((await linhas("select titulo from public.programa_itens where id = $1", [nova.id]))[0].titulo, "Nova frente");
+  // Admin edita (a seção não muda) e apaga.
+  await falha(() => como(ids.admin, () => db.query("update public.programa_itens set secao = 'objetivo' where id = $1", [nova.id])), /permission denied/);
+  await como(ids.admin, () => db.query("update public.programa_itens set titulo = 'Frente editada', detalhe = 'a\nb' where id = $1", [nova.id]), { manter: true });
+  assert.equal((await linhas("select titulo from public.programa_itens where id = $1", [nova.id]))[0].titulo, "Frente editada");
+  await como(ids.admin, () => db.query("delete from public.programa_itens where id = $1", [nova.id]), { manter: true });
+  assert.equal((await linhas("select id from public.programa_itens where id = $1", [nova.id])).length, 0);
+});
+
 console.log(`\n${total - falhas} de ${total} testes passaram.`);
 if (falhas) process.exit(1);
