@@ -33,7 +33,7 @@ export function MenuInferior() {
               <Link
                 href={href}
                 aria-current={ativa ? "page" : undefined}
-                className={`flex h-14 min-w-14 flex-col items-center justify-end gap-0.5 text-[11px] ${ativa ? "text-roxo-claro" : "text-texto-2"}`}
+                className={`flex h-14 min-w-14 flex-col items-center justify-end gap-0.5 font-titulo text-[10px] font-medium ${ativa ? "text-reuniao" : "text-mutado"}`}
               >
                 <span className="relative">
                   <Icone className={rotulo === "Reuniões" ? "h-7 w-10" : "size-7"} />

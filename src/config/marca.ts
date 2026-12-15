@@ -4,7 +4,7 @@ export const marca = {
   nomeCurto: "Conecta",
   descricao: "App dos Embaixadores do Conecta AMVE",
   cores: {
-    fundo: "#0F0E0E",
+    fundo: "#0A0A0A",
     primaria: "#5B0E91",
   },
 } as const;

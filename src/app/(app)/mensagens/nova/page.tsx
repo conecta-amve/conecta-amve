@@ -27,7 +27,7 @@ export default async function NovaConversa({ searchParams }: PageProps<"/mensage
 
   return (
     <div className="px-6 pt-6">
-      <h1 className="text-xl font-bold">Nova conversa</h1>
+      <h1 className="text-xl font-semibold">Nova conversa</h1>
       <p className="mt-1 text-sm text-mutado">As conversas dos grupos já estão em Mensagens. Aqui você fala com uma pessoa.</p>
       {erro ? <p className="mt-3 text-sm text-erro">Não foi possível abrir a conversa agora.</p> : null}
 

@@ -52,8 +52,8 @@ export default async function Tarefas({ searchParams }: PageProps<"/tarefas">) {
   return (
     <div className="px-6 pt-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-bold">Tarefas</h1>
-        <Link href="/tarefas/nova" aria-label="Nova tarefa" className="flex size-11 items-center justify-center rounded-full bg-roxo text-2xl leading-none font-bold">
+        <h1 className="text-xl font-semibold">Tarefas</h1>
+        <Link href="/tarefas/nova" aria-label="Nova tarefa" className="flex size-11 items-center justify-center rounded-full bg-roxo text-2xl leading-none font-semibold">
           +
         </Link>
       </div>
@@ -100,7 +100,7 @@ export default async function Tarefas({ searchParams }: PageProps<"/tarefas">) {
                       <input type="checkbox" name="concluida" defaultChecked={Boolean(eu.concluida_em)} className="size-5 accent-roxo" />
                       Tarefa completa
                     </label>
-                    <button type="submit" className="h-9 rounded-lg bg-roxo px-4 text-xs font-bold">
+                    <button type="submit" className="h-9 rounded-lg bg-roxo px-4 text-xs font-semibold">
                       Salvar
                     </button>
                   </div>

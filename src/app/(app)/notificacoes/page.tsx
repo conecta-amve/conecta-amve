@@ -24,7 +24,7 @@ export default async function Notificacoes({ searchParams }: PageProps<"/notific
 
   return (
     <div className="px-6 pt-6">
-      <h1 className="text-xl font-bold">Notificações</h1>
+      <h1 className="text-xl font-semibold">Notificações</h1>
       <AtivarPush />
 
       <form action={salvarPreferencias} className="mt-6">
@@ -49,7 +49,7 @@ export default async function Notificacoes({ searchParams }: PageProps<"/notific
           ))}
         </ul>
         <p className="mt-3 text-xs text-mutado">O que estiver desligado não chega no celular, mas continua aparecendo em Alertas.</p>
-        <button type="submit" className="mt-5 h-12 w-full rounded-xl bg-roxo font-bold">
+        <button type="submit" className="mt-5 h-12 w-full rounded-xl bg-roxo font-semibold">
           Salvar
         </button>
         {salvo ? (

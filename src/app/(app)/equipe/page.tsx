@@ -16,7 +16,7 @@ type Perfil = { id: string; nome: string; eh_admin: boolean; ativo: boolean; pri
 type Membro = { grupo_id: string; usuario_id: string; papel: "coordenador" | "embaixador" };
 type Grupo = { id: string; nome: string; cidade: string | null; ativo: boolean };
 
-const ABA = "h-11 flex-1 rounded-full border text-center text-sm leading-11 font-bold tracking-wide";
+const ABA = "h-11 flex-1 rounded-full border text-center text-sm leading-11 font-semibold tracking-wide";
 
 /**
  * Pessoas e grupos, em duas abas. Admin vê e edita tudo; coordenador vê as pessoas dos
@@ -46,7 +46,7 @@ export default async function Equipe({ searchParams }: PageProps<"/equipe">) {
 
   return (
     <div className="px-5 pt-6">
-      <h1 className="px-2 text-xl font-bold">{ehAdmin ? "Pessoas e grupos" : "Pessoas do grupo"}</h1>
+      <h1 className="px-2 text-xl font-semibold">{ehAdmin ? "Pessoas e grupos" : "Pessoas do grupo"}</h1>
 
       {ehAdmin ? (
         <nav aria-label="Pessoas ou grupos" className="mt-4 flex gap-2">
@@ -68,7 +68,7 @@ export default async function Equipe({ searchParams }: PageProps<"/equipe">) {
       {aba === "pessoa" ? (
         <>
           <section className="mt-5 rounded-2xl bg-superficie p-5 ring-1 ring-borda">
-            <h2 className="font-bold">Cadastrar pessoa</h2>
+            <h2 className="font-semibold">Cadastrar pessoa</h2>
             <p className="mt-1 mb-4 text-xs text-mutado">A pessoa recebe uma senha temporária e cria a própria no primeiro acesso.</p>
             <NovaPessoa grupos={gruposParaCadastro.map(({ id, nome }) => ({ id, nome }))} ehAdmin={ehAdmin} />
           </section>
@@ -126,7 +126,7 @@ export default async function Equipe({ searchParams }: PageProps<"/equipe">) {
       ) : (
         <>
           <section className="mt-5 rounded-2xl bg-superficie p-5 ring-1 ring-borda">
-            <h2 className="mb-4 font-bold">Novo grupo</h2>
+            <h2 className="mb-4 font-semibold">Novo grupo</h2>
             <NovoGrupo />
           </section>
 

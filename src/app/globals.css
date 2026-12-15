@@ -1,18 +1,18 @@
 @import "tailwindcss";
 
-/* Cores do canvas de design: fundo preto, roxo como destaque. */
+/* Cores do layout aprovado (estilo Planejamento): fundo preto, cards escuros, roxo como destaque. */
 :root {
-  --cor-fundo: #0f0e0e;
-  --cor-superficie: #1a1919;
-  --cor-borda: #3a3939;
+  --cor-fundo: #0a0a0a;
+  --cor-superficie: #141414;
+  --cor-borda: #2a2a2a;
   --cor-texto: #f4f2f7;
   --cor-texto-2: #e6e6e6;
   --cor-suave: #bdbdbd;
   --cor-apagado: #8c8c8c;
-  --cor-mutado: #a7a3ad;
-  --cor-linha: #2a2929;
-  --cor-linha-forte: #4a4949;
-  --cor-elevado: #2c2b2b;
+  --cor-mutado: #a9a9a9;
+  --cor-linha: #1d1d1d;
+  --cor-linha-forte: #3a3a3a;
+  --cor-elevado: #1d1d1d;
   --cor-roxo: #5b0e91;
   --cor-roxo-claro: #c99bf0;
   --cor-roxo-fundo: #1e1a22;
@@ -20,6 +20,14 @@
   --cor-cinza: #cbd3dd;
   --cor-erro: #ff6b6b;
   --cor-vidro: rgba(28, 28, 30, 0.42);
+  /* Cor por tipo: reunião, Conecta AMVE, CIB, Ecossistema, pessoal. Rótulos pequenos em turquesa. */
+  --cor-reuniao: #c07be0;
+  --cor-conecta: #46c9cc;
+  --cor-cib: #ffd166;
+  --cor-eco: #f87d73;
+  --cor-pessoal: #a2c43a;
+  --cor-rotulo: #46c9cc;
+  --cor-sobre-cor: #0a0a0a;
   color-scheme: dark;
 }
 
@@ -41,6 +49,14 @@
   --cor-roxo-borda: #d9c3ee;
   --cor-erro: #d93a3a;
   --cor-vidro: rgba(255, 255, 255, 0.55);
+  /* Mesmas cores por tipo, mais escuras para ler bem no fundo claro. */
+  --cor-reuniao: #7a2fb0;
+  --cor-conecta: #0e8a8e;
+  --cor-cib: #a87600;
+  --cor-eco: #cf4a3f;
+  --cor-pessoal: #5b7a10;
+  --cor-rotulo: #0e8a8e;
+  --cor-sobre-cor: #ffffff;
   color-scheme: light;
 }
 
@@ -82,6 +98,13 @@
   --color-roxo-borda: var(--cor-roxo-borda);
   --color-vidro: var(--cor-vidro);
   --color-erro: var(--cor-erro);
+  --color-reuniao: var(--cor-reuniao);
+  --color-conecta: var(--cor-conecta);
+  --color-cib: var(--cor-cib);
+  --color-eco: var(--cor-eco);
+  --color-pessoal: var(--cor-pessoal);
+  --color-rotulo: var(--cor-rotulo);
+  --color-sobre-cor: var(--cor-sobre-cor);
   --font-titulo: var(--font-montserrat);
   --font-corpo: var(--font-quicksand);
 }
@@ -114,5 +137,16 @@ body {
   h2,
   h3 {
     font-family: var(--font-montserrat), system-ui, sans-serif;
+    font-weight: 600;
+    letter-spacing: -0.01em;
   }
+}
+
+/* Rótulo pequeno em maiúsculas, como "Próximo evento" e "Atalhos". */
+@utility rotulo {
+  font-family: var(--font-montserrat), system-ui, sans-serif;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
 }

@@ -29,7 +29,7 @@ export default async function Embaixadores({ searchParams }: PageProps<"/embaixa
 
   return (
     <div className="px-6 pt-6">
-      <h1 className="text-xl font-bold">Embaixadores</h1>
+      <h1 className="text-xl font-semibold">Embaixadores</h1>
       <form className="mt-4">
         <input
           name="busca"

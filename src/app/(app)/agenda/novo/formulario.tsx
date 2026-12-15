@@ -115,7 +115,7 @@ export function FormularioNovo({
         <Link href="/agenda" aria-label="Fechar" className="-ml-2 flex size-11 items-center justify-center text-2xl">
           ×
         </Link>
-        <h1 className="flex-1 text-xl font-bold">{evento ? "Editar compromisso" : "Novo compromisso"}</h1>
+        <h1 className="flex-1 text-xl font-semibold">{evento ? "Editar compromisso" : "Novo compromisso"}</h1>
         <span className="rounded-full bg-linha px-2.5 py-1 text-[11px] font-semibold text-suave">{NOME_PERFIL[perfil]}</span>
       </div>
 
@@ -290,7 +290,7 @@ export function FormularioNovo({
           </p>
         ) : null}
 
-        <button type="submit" disabled={enviando} className="h-14 rounded-2xl bg-roxo text-[17px] font-bold disabled:opacity-60">
+        <button type="submit" disabled={enviando} className="h-14 rounded-2xl bg-roxo text-[17px] font-semibold disabled:opacity-60">
           {enviando ? "Salvando..." : evento ? "Salvar alterações" : "Salvar na agenda"}
         </button>
       </div>

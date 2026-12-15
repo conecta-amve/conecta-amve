@@ -43,7 +43,7 @@ export function FormularioNoticia({ usuario, ehAdmin, grupos }: { usuario: strin
         <Link href="/noticias" aria-label="Fechar" className="-ml-2 flex size-11 items-center justify-center text-2xl">
           ×
         </Link>
-        <h1 className="flex-1 text-xl font-bold">Nova notícia</h1>
+        <h1 className="flex-1 text-xl font-semibold">Nova notícia</h1>
       </div>
 
       <div className="flex flex-col gap-5 px-5 pt-5">

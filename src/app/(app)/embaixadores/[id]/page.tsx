@@ -60,7 +60,7 @@ export default async function Embaixador({ params }: PageProps<"/embaixadores/[i
 
       <div className="mt-2 flex flex-col items-center gap-2 text-center">
         <Avatar nome={p.nome} foto={p.foto_url} tamanho="g" />
-        <h1 className="mt-1 text-xl font-bold">{p.nome}</h1>
+        <h1 className="mt-1 text-xl font-semibold">{p.nome}</h1>
         <div className="flex flex-wrap justify-center gap-1.5">
           {grupos.map((m) => (
             <span key={m.grupos!.id} className="rounded-full bg-linha px-2.5 py-1 text-xs font-semibold text-roxo-claro">
@@ -109,13 +109,13 @@ export default async function Embaixador({ params }: PageProps<"/embaixadores/[i
       ) : null}
 
       {souEu ? (
-        <Link href="/perfil/dados" className="mt-4 flex h-12 items-center justify-center rounded-xl bg-roxo text-sm font-bold">
+        <Link href="/perfil/dados" className="mt-4 flex h-12 items-center justify-center rounded-xl bg-roxo text-sm font-semibold">
           Editar meus dados
         </Link>
       ) : (
         <form action={abrirConversa} className="mt-4">
           <input type="hidden" name="pessoa" value={p.id} />
-          <button type="submit" className="h-12 w-full rounded-xl bg-roxo text-sm font-bold">
+          <button type="submit" className="h-12 w-full rounded-xl bg-roxo text-sm font-semibold">
             Mandar mensagem
           </button>
         </form>

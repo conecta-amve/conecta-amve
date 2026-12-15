@@ -12,7 +12,7 @@ export default async function Configuracoes() {
 
   return (
     <div className="px-6 pt-6">
-      <h1 className="text-xl font-bold">Configurações</h1>
+      <h1 className="text-xl font-semibold">Configurações</h1>
 
       <form action={salvarTema} className="mt-6 border-b border-borda">
         <input type="hidden" name="tema" value={claro ? "escuro" : "claro"} />

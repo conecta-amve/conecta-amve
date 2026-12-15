@@ -48,7 +48,7 @@ export default async function Menu() {
 
   return (
     <>
-      <h1 className="px-7 pt-8 pb-2 text-xl font-bold">Menu</h1>
+      <h1 className="px-7 pt-8 pb-2 text-xl font-semibold">Menu</h1>
       <ListaOpcoes rotulo="Menu" opcoes={opcoes} />
       <BotaoSair />
     </>

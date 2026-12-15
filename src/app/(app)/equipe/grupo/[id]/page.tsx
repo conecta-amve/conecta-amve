@@ -36,7 +36,7 @@ export default async function EditarGrupoPagina({ params }: PageProps<"/equipe/g
         <IconeVoltar className="size-5" /> Grupos
       </Link>
       <div className="mt-1 flex items-center gap-3 px-2">
-        <h1 className="flex-1 text-xl font-bold">{grupo.nome}</h1>
+        <h1 className="flex-1 text-xl font-semibold">{grupo.nome}</h1>
         <Interruptor acao={alternarAtivoGrupo} id={grupo.id} ativo={grupo.ativo} rotulo={grupo.nome} />
       </div>
 

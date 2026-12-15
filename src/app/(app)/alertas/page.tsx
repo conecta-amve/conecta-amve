@@ -27,7 +27,7 @@ export default async function Alertas() {
   return (
     <div className="px-6 pt-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-bold">Alertas</h1>
+        <h1 className="text-xl font-semibold">Alertas</h1>
         {novos ? (
           <form action={marcarTodosLidos}>
             <button type="submit" className="text-sm font-semibold text-roxo-claro underline">
@@ -54,7 +54,7 @@ export default async function Alertas() {
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-baseline justify-between gap-2">
-                    <p className={`font-corpo text-[15px] ${a.lido_em ? "font-semibold text-mutado" : "font-bold"}`}>{a.titulo}</p>
+                    <p className={`font-corpo text-[15px] ${a.lido_em ? "font-semibold text-mutado" : "font-semibold"}`}>{a.titulo}</p>
                     <span className="shrink-0 text-xs text-mutado">{quandoCurto(a.criado_em)}</span>
                   </div>
                   {a.texto ? <p className="mt-0.5 line-clamp-2 text-sm text-mutado">{a.texto}</p> : null}

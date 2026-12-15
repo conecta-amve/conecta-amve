@@ -50,7 +50,7 @@ export default async function Conversa({ params }: PageProps<"/mensagens/[id]">)
         <Link href="/mensagens" aria-label="Voltar para Mensagens" className="text-2xl leading-none text-mutado">
           ‹
         </Link>
-        <h1 className="truncate text-lg font-bold">{titulo}</h1>
+        <h1 className="truncate text-lg font-semibold">{titulo}</h1>
       </div>
 
       <ol className="mt-4 flex flex-col gap-1.5">
@@ -63,7 +63,7 @@ export default async function Conversa({ params }: PageProps<"/mensagens/[id]">)
             <li key={m.id} className="flex flex-col">
               {novoDia ? <p className="my-2 text-center text-xs text-mutado first-letter:uppercase">{diaMensagem(m.criado_em)}</p> : null}
               <div className={`max-w-[80%] rounded-2xl px-3.5 py-2 ${minha ? "self-end rounded-br-md bg-roxo" : "self-start rounded-bl-md bg-superficie ring-1 ring-borda"}`}>
-                {mostraNome ? <p className="text-xs font-bold text-roxo-claro">{(m.autor_id && nomes.get(m.autor_id)) || "Ex-participante"}</p> : null}
+                {mostraNome ? <p className="text-xs font-semibold text-roxo-claro">{(m.autor_id && nomes.get(m.autor_id)) || "Ex-participante"}</p> : null}
                 <p className="text-[15px] break-words whitespace-pre-line">{m.texto}</p>
                 <p className={`mt-0.5 text-right text-[11px] ${minha ? "text-white/70" : "text-mutado"}`}>{horaMensagem(m.criado_em)}</p>
               </div>

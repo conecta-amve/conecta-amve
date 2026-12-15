@@ -85,7 +85,7 @@ export function AtivarPush() {
     <div className="mt-4 flex items-center gap-3 rounded-2xl bg-superficie p-4 ring-1 ring-borda">
       <p className="flex-1 text-sm text-mutado">{textos[estado]}</p>
       {estado === "desligado" ? (
-        <button type="button" onClick={ligar} disabled={ocupado} className="h-10 shrink-0 rounded-xl bg-roxo px-4 text-sm font-bold disabled:opacity-60">
+        <button type="button" onClick={ligar} disabled={ocupado} className="h-10 shrink-0 rounded-xl bg-roxo px-4 text-sm font-semibold disabled:opacity-60">
           Ativar
         </button>
       ) : null}

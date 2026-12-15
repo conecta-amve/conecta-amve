@@ -25,6 +25,8 @@ Desenho completo (tabelas, RLS, storage, realtime): https://claude.ai/artifact/2
 | `alertas` | Aviso de tarefa nova, mensagem nova (um por conversa) e reunião nova; nasce só por gatilho no banco; a pessoa só marca como lido |
 | `push_assinaturas` | Aparelhos com notificação ligada; gravada por `salvar_push` |
 | view `minhas_conversas` | Conversas da pessoa com título, última mensagem e `nao_lidas` (calculado) |
+| função `resumo_grupo` | Reuniões no ano, quantas já aconteceram e presença média (check-in) do grupo; só para quem é do grupo e o Admin |
+| função `resumo_respostas` | Quantos responderam Vou, Talvez e Não vou; para quem vê o evento, só números |
 | view `agenda` | Eventos que a pessoa vê, com `na_minha` (entra na Minha agenda) e a resposta dela |
 
 ## Próximas migrações

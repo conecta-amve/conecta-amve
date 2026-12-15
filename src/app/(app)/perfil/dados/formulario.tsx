@@ -58,7 +58,7 @@ export function FormularioDados({ usuario, dados }: { usuario: string; dados: Da
       <Link href="/perfil" className="-ml-1 flex h-11 items-center gap-1 text-sm text-mutado">
         <IconeVoltar className="size-5" /> Meu perfil
       </Link>
-      <h1 className="px-2 text-xl font-bold">Meus dados</h1>
+      <h1 className="px-2 text-xl font-semibold">Meus dados</h1>
 
       <div className="mt-5 flex flex-col items-center gap-3">
         <Avatar nome={dados.nome} foto={foto} tamanho="g" />

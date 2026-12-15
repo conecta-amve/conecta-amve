@@ -83,3 +83,42 @@ export function formatarDataHora(iso: string) {
   const data = d.toLocaleDateString("pt-BR", { timeZone: FUSO, day: "2-digit", month: "2-digit", year: "numeric" });
   return `${data} às ${formatarHora(iso)}`;
 }
+
+const partesDia = new Intl.DateTimeFormat("pt-BR", { timeZone: FUSO, day: "numeric", month: "short", weekday: "short" });
+/** { dia: "16", mes: "JAN", semana: "SÁB" }, para o número grande dos cards. */
+export function partesDaData(iso: string) {
+  const p = Object.fromEntries(partesDia.formatToParts(new Date(iso)).map((x) => [x.type, x.value]));
+  const limpar = (s = "") => s.replace(".", "").toUpperCase();
+  return { dia: p.day ?? "", mes: limpar(p.month), semana: limpar(p.weekday) };
+}
+
+/** Dias inteiros entre hoje e a data (no fuso local): 0 hoje, 1 amanhã. */
+export function diasAte(iso: string) {
+  const dia = (d: Date) => new Date(`${chave.format(d)}T00:00:00Z`).getTime();
+  return Math.round((dia(new Date(iso)) - dia(new Date())) / 86_400_000);
+}
+
+/** "hoje", "amanhã", "em 3 dias". */
+export function quandoFalta(iso: string) {
+  const n = diasAte(iso);
+  if (n <= 0) return "hoje";
+  if (n === 1) return "amanhã";
+  return `em ${n} dias`;
+}
+
+/** Ano e mês locais de uma data: "2027-01". */
+export const chaveMes = (iso: string) => chaveDia(iso).slice(0, 7);
+
+const NOMES_MES = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
+/** "2027-01" vira "Janeiro". */
+export const nomeDoMes = (mes: string) => NOMES_MES[Number(mes.slice(5, 7)) - 1] ?? "";
+
+/** Soma meses a "2027-01": somarMes("2027-01", 1) = "2027-02". */
+export function somarMes(mes: string, n: number) {
+  const [a, m] = mes.split("-").map(Number);
+  const total = a * 12 + (m - 1) + n;
+  return `${Math.floor(total / 12)}-${String((total % 12) + 1).padStart(2, "0")}`;
+}
+
+/** Começo do mês "2027-01" no fuso local, em ISO. */
+export const inicioDoMes = (mes: string) => new Date(`${mes}-01T00:00:00-03:00`).toISOString();
