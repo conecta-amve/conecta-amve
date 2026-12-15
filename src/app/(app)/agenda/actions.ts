@@ -127,8 +127,10 @@ export async function apagarEvento(formData: FormData) {
   const evento = String(formData.get("evento") ?? "");
   if (!evento) return;
   const supabase = await criarClienteSupabase();
-  await supabase.from("eventos").delete().eq("id", evento);
+  const { error } = await supabase.from("eventos").delete().eq("id", evento);
   revalidatePath("/", "layout");
+  // Chamado da tela Editar: o evento não existe mais, então volta para a Agenda.
+  if (formData.get("voltar") === "agenda") redirect(error ? `/agenda/${evento}/editar?erro=apagar` : "/agenda");
 }
 
 const SITUACOES = ["presente", "ausente", "justificado"];
