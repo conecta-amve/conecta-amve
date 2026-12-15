@@ -29,6 +29,14 @@ export default async function Editar({ params }: PageProps<"/agenda/[id]/editar"
     paraQuem = (grupos ?? []).map((g) => g.nome).join(", ") || paraQuem;
   }
 
+  // Formatos ativos, mais o atual do evento se ele tiver sido desativado depois.
+  const { data: formatos } = await supabase
+    .from("formatos_evento")
+    .select("id, nome")
+    .or(`ativo.eq.true${e.formato_id ? `,id.eq.${e.formato_id}` : ""}`)
+    .order("ordem")
+    .order("nome");
+
   const perfil = sessao.ehAdmin ? "admin" : sessao.grupos.some((g) => g.papel === "coordenador") ? "coordenador" : "embaixador";
   const { data, hora } = dataHoraLocal(e.inicio);
 
@@ -38,6 +46,7 @@ export default async function Editar({ params }: PageProps<"/agenda/[id]/editar"
       perfil={perfil}
       grupos={[]}
       pessoas={[]}
+      formatos={formatos ?? []}
       evento={{
         id: e.id,
         tipo: e.tipo,
@@ -48,6 +57,7 @@ export default async function Editar({ params }: PageProps<"/agenda/[id]/editar"
         link: e.link_online ?? "",
         descricao: e.descricao ?? "",
         categorias: e.categorias,
+        formato: e.formato_id ?? "",
         lembrar: e.lembrar_1_dia_antes,
         imagem: e.imagem_url,
         alcance: e.alcance,

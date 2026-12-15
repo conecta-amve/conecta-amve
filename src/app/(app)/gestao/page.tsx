@@ -51,6 +51,16 @@ export default async function Gestao() {
       detalhe: "Cadastro e senha temporária",
       icone: <IconeEquipe />,
     },
+    ...(sessao.ehAdmin
+      ? [
+          {
+            href: "/gestao/formatos",
+            rotulo: "Formatos de evento",
+            detalhe: "Café & Conexões, Innovation Day...",
+            icone: <IconeAgenda className="size-5" />,
+          },
+        ]
+      : []),
   ];
 
   return (

@@ -34,12 +34,14 @@ function lerCampos(formData: FormData) {
   const data = texto("data");
   const hora = texto("hora");
   const link = texto("link");
+  const formato = texto("formato");
 
   if (!TIPOS.includes(tipo)) return { erro: "Escolha o tipo." } as const;
   if (titulo.length < 2) return { erro: "Informe o título." } as const;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(data)) return { erro: "Informe a data." } as const;
   if (!/^\d{2}:\d{2}$/.test(hora)) return { erro: "Informe a hora." } as const;
   if (link && !/^https?:\/\//i.test(link)) return { erro: "O link precisa começar com https://" } as const;
+  if (formato && !/^[0-9a-f-]{36}$/i.test(formato)) return { erro: "Escolha o formato." } as const;
 
   return {
     campos: {
@@ -52,6 +54,7 @@ function lerCampos(formData: FormData) {
       categorias: formData.getAll("categorias").map(String).filter((c) => CATEGORIAS.includes(c)),
       lembrar_1_dia_antes: formData.get("lembrar") === "on",
     },
+    formato_id: formato || null,
   } as const;
 }
 
@@ -91,7 +94,9 @@ export async function criarEvento(_anterior: ResultadoEvento, formData: FormData
     pessoas: alcance === "pessoas" ? formData.getAll("pessoas").map(String) : [],
   });
   if (error) return { erro: mensagem(error) };
-  if (imagem.url && novo) await supabase.from("eventos").update({ imagem_url: imagem.url }).eq("id", novo);
+  // Imagem e formato entram logo depois de criar (mesma regra de editar o evento).
+  const extras = { ...(imagem.url ? { imagem_url: imagem.url } : {}), ...(lido.formato_id ? { formato_id: lido.formato_id } : {}) };
+  if (novo && Object.keys(extras).length) await supabase.from("eventos").update(extras).eq("id", novo);
 
   dispararPush();
   revalidatePath("/", "layout");
@@ -107,7 +112,8 @@ export async function editarEvento(_anterior: ResultadoEvento, formData: FormDat
   const supabase = await criarClienteSupabase();
   const imagem = await lerImagem(formData, supabase);
   if ("erro" in imagem) return { erro: imagem.erro };
-  const campos = imagem.url === undefined ? lido.campos : { ...lido.campos, imagem_url: imagem.url };
+  const base = { ...lido.campos, formato_id: lido.formato_id };
+  const campos = imagem.url === undefined ? base : { ...base, imagem_url: imagem.url };
   const { data, error } = await supabase.from("eventos").update(campos).eq("id", id).select("id");
   if (error) return { erro: mensagem(error) };
   if (!data?.length) return { erro: "Você não pode editar este evento." };
