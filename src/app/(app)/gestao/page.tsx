@@ -65,6 +65,12 @@ export default async function Gestao() {
             detalhe: "Papéis, objetivos, prioridades e frentes",
             icone: <IconeConquista />,
           },
+          {
+            href: "/gestao/metas",
+            rotulo: "Metas 2027",
+            detalhe: "Alvos por grupo e realizado das manuais",
+            icone: <IconeConquista />,
+          },
         ]
       : []),
   ];
