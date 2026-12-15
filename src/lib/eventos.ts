@@ -76,3 +76,10 @@ export function inicioDeHoje() {
 
 /** Tem confirmação de presença? Compromisso pessoal e lembrete não têm. */
 export const temConfirmacao = (e: Pick<ItemAgenda, "alcance" | "tipo">) => e.alcance !== "pessoal" && e.tipo !== "lembrete";
+
+/** "15/12/2026 às 09:30", no fuso de Santa Catarina. */
+export function formatarDataHora(iso: string) {
+  const d = new Date(iso);
+  const data = d.toLocaleDateString("pt-BR", { timeZone: FUSO, day: "2-digit", month: "2-digit", year: "numeric" });
+  return `${data} às ${formatarHora(iso)}`;
+}

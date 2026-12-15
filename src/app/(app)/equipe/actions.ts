@@ -1,7 +1,9 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 
+import { normalizarRede } from "@/lib/redes";
 import { gerarSenhaTemporaria } from "@/lib/senha";
 import { criarClienteAdmin } from "@/lib/supabase/admin";
 import { criarClienteSupabase } from "@/lib/supabase/server";
@@ -120,35 +122,72 @@ export async function editarGrupo(_anterior: Resultado, formData: FormData): Pro
   return { ok: "Grupo salvo." };
 }
 
+const HELICES = ["governo", "academia", "empresa", "sociedade_civil"];
+
 /**
- * Edita nome e e-mail de uma pessoa (só Admin). O nome passa pela RLS; o e-mail de login
- * só muda pelo servidor, depois de conferir que quem pede é Admin.
+ * Admin edita o perfil completo de uma pessoa. Perfil e contato passam pela RLS (o Admin pode);
+ * o e-mail de login só muda pelo servidor, depois de conferir que quem pede é Admin.
  */
 export async function editarPessoa(_anterior: Resultado, formData: FormData): Promise<Resultado> {
-  const id = String(formData.get("id") ?? "");
-  const nome = String(formData.get("nome") ?? "").trim();
-  const email = String(formData.get("email") ?? "").trim().toLowerCase();
+  const texto = (nome: string) => String(formData.get(nome) ?? "").trim();
+  const id = texto("id");
+  const nome = texto("nome");
+  const email = texto("email").toLowerCase();
+  const nascimento = texto("nascimento") || null;
+  const helice = texto("helice") || null;
   if (nome.length < 2) return { erro: "Informe o nome." };
   if (!EMAIL.test(email)) return { erro: "Informe um e-mail válido." };
+  if (nascimento && !/^\d{4}-\d{2}-\d{2}$/.test(nascimento)) return { erro: "Data de nascimento inválida." };
+  if (helice && !HELICES.includes(helice)) return { erro: "Escolha a hélice." };
+  const instagram = normalizarRede(texto("instagram"), "instagram");
+  const linkedin = normalizarRede(texto("linkedin"), "linkedin");
+  if (instagram === undefined) return { erro: "Instagram: use o @ ou o link do perfil." };
+  if (linkedin === undefined) return { erro: "LinkedIn: use o link do perfil (linkedin.com/in/...)." };
 
   const supabase = await criarClienteSupabase();
   const { data: claims } = await supabase.auth.getClaims();
   const { data: eu } = await supabase.from("perfis").select("eh_admin").eq("id", claims?.claims?.sub ?? "").maybeSingle();
   if (!eu?.eh_admin) return { erro: "Só o Admin edita pessoas." };
 
-  const { error } = await supabase.from("perfis").update({ nome }).eq("id", id);
-  if (error) return { erro: "Não foi possível salvar." };
+  const [perfil, contatoSalvo] = await Promise.all([
+    supabase
+      .from("perfis")
+      .update({ nome, instituicao: texto("instituicao") || null, helice, cidade: texto("cidade") || null, instagram, linkedin })
+      .eq("id", id),
+    supabase.from("perfis_contato").update({ nascimento, telefone: texto("telefone") || null }).eq("usuario_id", id),
+  ]);
+  if (perfil.error || contatoSalvo.error) return { erro: "Não foi possível salvar. Confira os campos." };
 
   const { data: contato } = await supabase.from("perfis_contato").select("email").eq("usuario_id", id).maybeSingle();
   if (contato && contato.email !== email) {
     const admin = criarClienteAdmin();
     const { error: erroEmail } = await admin.auth.admin.updateUserById(id, { email, email_confirm: true });
-    if (erroEmail) return { erro: "Nome salvo, mas esse e-mail já está em uso ou é inválido." };
+    if (erroEmail) return { erro: "Dados salvos, mas esse e-mail já está em uso ou é inválido." };
     await admin.from("perfis_contato").update({ email }).eq("usuario_id", id);
   }
 
   revalidatePath("/", "layout");
   return { ok: "Dados salvos." };
+}
+
+/**
+ * Exclui a conta de vez (só Admin, nunca a própria). O banco confere com posso_excluir;
+ * depois a chave de serviço apaga no Auth e o resto sai em cascata.
+ */
+export async function excluirPessoa(formData: FormData) {
+  const id = String(formData.get("id") ?? "");
+  const supabase = await criarClienteSupabase();
+  const { data: pode } = await supabase.rpc("posso_excluir", { usuario: id });
+  if (pode !== true) redirect(`/equipe/pessoa/${id}?erro=excluir`);
+
+  const admin = criarClienteAdmin();
+  const { data: fotos } = await admin.storage.from("avatares").list(id);
+  if (fotos?.length) await admin.storage.from("avatares").remove(fotos.map((f) => `${id}/${f.name}`));
+  const { error } = await admin.auth.admin.deleteUser(id);
+  if (error) redirect(`/equipe/pessoa/${id}?erro=excluir`);
+
+  revalidatePath("/", "layout");
+  redirect("/equipe?aba=pessoa&excluido=1");
 }
 
 /** Inclui a pessoa num grupo com um papel. Quem pode é decidido pela RLS. */

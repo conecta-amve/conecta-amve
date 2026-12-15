@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 
 import { IconeSeta } from "@/components/icones";
 import { Interruptor } from "@/components/interruptor";
+import { formatarDataHora } from "@/lib/eventos";
 import { carregarSessao } from "@/lib/sessao";
 import { criarClienteSupabase } from "@/lib/supabase/server";
 import { alternarAtivoGrupo, alternarAtivoPessoa } from "./actions";
@@ -11,7 +12,7 @@ import { NovaPessoa, NovaSenha, NovoGrupo } from "./formularios";
 
 export const metadata: Metadata = { title: "Pessoas e grupos" };
 
-type Perfil = { id: string; nome: string; eh_admin: boolean; ativo: boolean };
+type Perfil = { id: string; nome: string; eh_admin: boolean; ativo: boolean; primeiro_acesso_em: string | null };
 type Membro = { grupo_id: string; usuario_id: string; papel: "coordenador" | "embaixador" };
 type Grupo = { id: string; nome: string; cidade: string | null; ativo: boolean };
 
@@ -24,7 +25,7 @@ const ABA = "h-11 flex-1 rounded-full border text-center text-sm leading-11 font
 export default async function Equipe({ searchParams }: PageProps<"/equipe">) {
   const sessao = await carregarSessao();
   if (!sessao?.veEquipe) redirect("/menu");
-  const { aba: abaPedida } = await searchParams;
+  const { aba: abaPedida, excluido } = await searchParams;
   const ehAdmin = sessao.ehAdmin;
   const aba = ehAdmin && abaPedida === "grupo" ? "grupo" : "pessoa";
 
@@ -32,7 +33,7 @@ export default async function Equipe({ searchParams }: PageProps<"/equipe">) {
   const [{ data: grupos }, { data: membros }, { data: perfis }] = await Promise.all([
     supabase.from("grupos").select("id, nome, cidade, ativo").order("nome").returns<Grupo[]>(),
     supabase.from("membros_grupo").select("grupo_id, usuario_id, papel").returns<Membro[]>(),
-    supabase.from("perfis").select("id, nome, eh_admin, ativo").order("nome").returns<Perfil[]>(),
+    supabase.from("perfis").select("id, nome, eh_admin, ativo, primeiro_acesso_em").order("nome").returns<Perfil[]>(),
   ]);
 
   const coordeno = new Set(sessao.grupos.filter((g) => g.papel === "coordenador").map((g) => g.id));
@@ -56,6 +57,12 @@ export default async function Equipe({ searchParams }: PageProps<"/equipe">) {
             GRUPO
           </Link>
         </nav>
+      ) : null}
+
+      {excluido ? (
+        <p role="status" className="mt-4 rounded-xl bg-roxo/30 p-3 text-sm ring-1 ring-roxo">
+          Pessoa excluída.
+        </p>
       ) : null}
 
       {aba === "pessoa" ? (
@@ -90,6 +97,9 @@ export default async function Equipe({ searchParams }: PageProps<"/equipe">) {
                         <span className="flex min-w-0 flex-col">
                           <span className="truncate font-medium">{nome}</span>
                           <span className="truncate text-xs text-mutado">{resumo || "Sem grupo"}</span>
+                          <span className="truncate text-[11px] text-apagado">
+                            {p.primeiro_acesso_em ? `1º acesso: ${formatarDataHora(p.primeiro_acesso_em)}` : "Ainda não entrou no app"}
+                          </span>
                         </span>
                         <IconeSeta className="size-4 shrink-0 text-apagado" />
                       </Link>
@@ -99,7 +109,13 @@ export default async function Equipe({ searchParams }: PageProps<"/equipe">) {
                         <span className="truncate text-xs text-mutado">{resumo}</span>
                       </span>
                     )}
-                    {ehAdmin && !eu ? <Interruptor acao={alternarAtivoPessoa} id={p.id} ativo={p.ativo} rotulo={nome} /> : null}
+                    {ehAdmin && !eu ? (
+                      p.primeiro_acesso_em ? (
+                        <Interruptor acao={alternarAtivoPessoa} id={p.id} ativo={p.ativo} rotulo={nome} />
+                      ) : (
+                        <Aguardando />
+                      )
+                    ) : null}
                   </div>
                   {podeSenha && p.ativo ? <NovaSenha usuario={p.id} nome={nome} /> : null}
                 </li>
@@ -137,5 +153,14 @@ export default async function Equipe({ searchParams }: PageProps<"/equipe">) {
         </>
       )}
     </div>
+  );
+}
+
+/** No lugar de Ativo/Inativo enquanto a pessoa ainda não entrou no app. */
+function Aguardando() {
+  return (
+    <span className="rounded-full border border-linha-forte px-2.5 py-1 text-[11px] font-semibold text-suave" title="Ainda não fez o primeiro acesso">
+      Aguardando
+    </span>
   );
 }
