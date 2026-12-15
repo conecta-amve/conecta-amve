@@ -37,8 +37,13 @@ export default async function LayoutApp({ children }: LayoutProps<"/">) {
       usuario={sessao.usuario}
       inicial={{ alertas: alertas ?? 0, mensagens: conversas ?? 0 }}
     >
-      <div className="mx-auto flex w-full max-w-md flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex h-[calc(74px+env(safe-area-inset-top))] shrink-0 items-center justify-between border-b border-borda bg-fundo/95 px-5 pt-[env(safe-area-inset-top)] backdrop-blur-md">
+      {/*
+        Casca com a altura exata da tela: quem rola é o conteúdo (main), não a página.
+        Assim a barra do Safari não muda de tamanho e o menu fica sempre no mesmo lugar,
+        tenha a tela muito ou pouco conteúdo.
+      */}
+      <div className="mx-auto flex h-dvh w-full max-w-md flex-col overflow-hidden">
+        <header className="z-20 flex h-[calc(74px+env(safe-area-inset-top))] shrink-0 items-center justify-between border-b border-borda bg-fundo/95 px-5 pt-[env(safe-area-inset-top)] backdrop-blur-md">
           <Link href="/inicio" aria-label="Conecta AMVE, início">
             <Logo altura={46} />
           </Link>
@@ -53,7 +58,7 @@ export default async function LayoutApp({ children }: LayoutProps<"/">) {
             </Link>
           </div>
         </header>
-        <main className="flex-1 pb-32">{children}</main>
+        <main className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain pb-32">{children}</main>
         <MenuInferior />
       </div>
     </NaoLidos>
