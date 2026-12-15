@@ -44,28 +44,6 @@
   color-scheme: light;
 }
 
-@media (prefers-color-scheme: light) {
-  :root[data-tema="auto"] {
-    --cor-fundo: #f5f3f8;
-    --cor-superficie: #ffffff;
-    --cor-borda: #ddd8e3;
-    --cor-texto: #1b1820;
-    --cor-texto-2: #2a2630;
-    --cor-suave: #5e5866;
-    --cor-apagado: #8a8491;
-    --cor-mutado: #6b6573;
-    --cor-linha: #e6e1ec;
-    --cor-linha-forte: #c9c2d1;
-    --cor-elevado: #ece8f1;
-    --cor-roxo-claro: #6e1fad;
-    --cor-roxo-fundo: #f1e7fa;
-    --cor-roxo-borda: #d9c3ee;
-    --cor-erro: #d93a3a;
-    --cor-vidro: rgba(255, 255, 255, 0.55);
-    color-scheme: light;
-  }
-}
-
 /* Em qualquer tema, o que tem fundo roxo cheio leva texto claro (classes de texto explícitas ainda ganham). */
 @layer base {
   .bg-roxo,
@@ -83,14 +61,6 @@
 }
 :root[data-tema="claro"] .so-claro {
   display: inline;
-}
-@media (prefers-color-scheme: light) {
-  :root[data-tema="auto"] .so-escuro {
-    display: none;
-  }
-  :root[data-tema="auto"] .so-claro {
-    display: inline;
-  }
 }
 
 @theme inline {

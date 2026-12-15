@@ -1,50 +1,35 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 
-import { COOKIE_TEMA, lerTema, TEMAS } from "@/lib/tema";
+import { COOKIE_TEMA, lerTema } from "@/lib/tema";
 import { salvarTema } from "./actions";
 
 export const metadata: Metadata = { title: "Configurações" };
 
-/** Configurações do app. Por enquanto, o tema. */
+/** Configurações do app. Por enquanto, o tema: um botão deslizante, igual ao das Notificações. */
 export default async function Configuracoes() {
-  const tema = lerTema((await cookies()).get(COOKIE_TEMA)?.value);
+  const claro = lerTema((await cookies()).get(COOKIE_TEMA)?.value) === "claro";
 
   return (
     <div className="px-6 pt-6">
       <h1 className="text-xl font-bold">Configurações</h1>
 
-      <section aria-labelledby="tema" className="mt-6">
-        <h2 id="tema" className="font-corpo text-sm font-semibold text-roxo-claro">
-          Tema
-        </h2>
-        <ul className="mt-2 flex flex-col gap-2">
-          {TEMAS.map((t) => (
-            <li key={t.valor}>
-              <form action={salvarTema}>
-                <input type="hidden" name="tema" value={t.valor} />
-                <button
-                  type="submit"
-                  aria-pressed={tema === t.valor}
-                  className={`flex min-h-[64px] w-full items-center gap-4 rounded-2xl border px-4 text-left ${tema === t.valor ? "border-roxo-claro bg-roxo-fundo" : "border-borda"}`}
-                >
-                  <span
-                    aria-hidden="true"
-                    className={`flex size-5 shrink-0 items-center justify-center rounded-full border-2 ${tema === t.valor ? "border-roxo-claro" : "border-linha-forte"}`}
-                  >
-                    {tema === t.valor ? <span className="size-2.5 rounded-full bg-roxo-claro" /> : null}
-                  </span>
-                  <span className="flex flex-col">
-                    <span className="text-[17px] font-medium">{t.rotulo}</span>
-                    <span className="text-xs text-mutado">{t.detalhe}</span>
-                  </span>
-                </button>
-              </form>
-            </li>
-          ))}
-        </ul>
-        <p className="mt-3 text-xs text-mutado">Vale para este aparelho.</p>
-      </section>
+      <form action={salvarTema} className="mt-6 border-b border-borda">
+        <input type="hidden" name="tema" value={claro ? "escuro" : "claro"} />
+        <button type="submit" role="switch" aria-checked={claro} className="flex min-h-[64px] w-full items-center gap-4 py-2 text-left">
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="text-[17px] font-medium">Tema claro</span>
+            <span className="text-xs text-mutado">{claro ? "Fundo claro. Desligue para voltar ao escuro." : "Desligado: o app fica no tema escuro."}</span>
+          </span>
+          <span
+            aria-hidden="true"
+            className={`flex h-7 w-12 shrink-0 items-center rounded-full p-[3px] ${claro ? "justify-end bg-roxo" : "justify-start bg-borda"}`}
+          >
+            <span className="size-[22px] rounded-full bg-white" />
+          </span>
+        </button>
+      </form>
+      <p className="mt-3 text-xs text-mutado">Vale para este aparelho.</p>
     </div>
   );
 }

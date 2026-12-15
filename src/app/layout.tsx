@@ -21,16 +21,8 @@ const FUNDO_CLARO = "#F5F3F8";
 
 export async function generateViewport(): Promise<Viewport> {
   const tema = lerTema((await cookies()).get(COOKIE_TEMA)?.value);
-  const themeColor =
-    tema === "auto"
-      ? [
-          { media: "(prefers-color-scheme: light)", color: FUNDO_CLARO },
-          { media: "(prefers-color-scheme: dark)", color: marca.cores.fundo },
-        ]
-      : tema === "claro"
-        ? FUNDO_CLARO
-        : marca.cores.fundo;
-  return { themeColor, colorScheme: tema === "auto" ? "dark light" : tema === "claro" ? "light" : "dark", viewportFit: "cover" };
+  const themeColor = tema === "claro" ? FUNDO_CLARO : marca.cores.fundo;
+  return { themeColor, colorScheme: tema === "claro" ? "light" : "dark", viewportFit: "cover" };
 }
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
