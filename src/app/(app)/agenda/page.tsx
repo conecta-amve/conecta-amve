@@ -59,7 +59,7 @@ export default async function Agenda({ searchParams }: PageProps<"/agenda">) {
             key={f.valor}
             href={link({ filtro: f.valor, grupo: undefined })}
             aria-current={filtro === f.valor ? "page" : undefined}
-            className={`h-10 flex-1 rounded-full border text-center text-sm leading-10 font-semibold ${filtro === f.valor ? "border-roxo bg-roxo" : "border-[#4A4949]"}`}
+            className={`h-10 flex-1 rounded-full border text-center text-sm leading-10 font-semibold ${filtro === f.valor ? "border-roxo bg-roxo" : "border-linha-forte"}`}
           >
             {f.rotulo}
           </Link>

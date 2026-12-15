@@ -48,7 +48,7 @@ export function FormularioNoticia({ usuario, ehAdmin, grupos }: { usuario: strin
 
       <div className="flex flex-col gap-5 px-5 pt-5">
         <div className="flex flex-col gap-2">
-          <span className="text-[13px] font-semibold text-[#BDBDBD]">Foto (1600 x 640 px, proporção 5:2)</span>
+          <span className="text-[13px] font-semibold text-suave">Foto (1600 x 640 px, proporção 5:2)</span>
           <button
             type="button"
             onClick={() => entrada.current?.click()}
@@ -79,15 +79,15 @@ export function FormularioNoticia({ usuario, ehAdmin, grupos }: { usuario: strin
         </label>
 
         {ehAdmin ? (
-          <fieldset className="flex flex-col gap-2 rounded-2xl border border-[#3B2B4A] bg-[#1E1A22] p-4">
+          <fieldset className="flex flex-col gap-2 rounded-2xl border border-roxo-borda bg-roxo-fundo p-4">
             <legend className="sr-only">Para quem</legend>
-            <span className="text-[13px] font-semibold text-[#E9D6F7]">Para quem</span>
+            <span className="text-[13px] font-semibold text-roxo-claro">Para quem</span>
             <div className="flex gap-2">
               {[
                 ["todos", "Todos"],
                 ["grupos", "Grupos"],
               ].map(([valor, rotulo]) => (
-                <label key={valor} className={`${CHIP} ${alcance === valor ? "border-roxo-claro bg-roxo" : "border-[#4A4949]"}`}>
+                <label key={valor} className={`${CHIP} ${alcance === valor ? "border-roxo-claro bg-roxo" : "border-linha-forte"}`}>
                   <input type="radio" name="alcance" value={valor} checked={alcance === valor} onChange={() => setAlcance(valor)} className="sr-only" />
                   {rotulo}
                 </label>
@@ -96,7 +96,7 @@ export function FormularioNoticia({ usuario, ehAdmin, grupos }: { usuario: strin
             {alcance === "grupos" ? (
               <div className="flex flex-wrap gap-2 pt-1">
                 {grupos.map((g) => (
-                  <label key={g.id} className={`${CHIP} ${escolhidos.includes(g.id) ? "border-roxo-claro bg-roxo" : "border-[#4A4949]"}`}>
+                  <label key={g.id} className={`${CHIP} ${escolhidos.includes(g.id) ? "border-roxo-claro bg-roxo" : "border-linha-forte"}`}>
                     <input type="checkbox" name="grupos" value={g.id} checked={escolhidos.includes(g.id)} onChange={() => alternar(g.id)} className="sr-only" />
                     {g.nome}
                   </label>

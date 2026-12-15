@@ -20,7 +20,7 @@ type Tarefa = {
   tarefas_responsaveis: Responsavel[];
 };
 
-const COR: Record<Prioridade, string> = { alta: "bg-erro/25 text-[#FFB3B3]", media: "bg-roxo", baixa: "bg-[#3A3939]" };
+const COR: Record<Prioridade, string> = { alta: "bg-erro/25 text-erro", media: "bg-roxo", baixa: "bg-elevado" };
 const ABA = "h-10 flex-1 rounded-full border text-center text-sm leading-10 font-semibold";
 
 /** Minhas tarefas e, para Admin e coordenador, as que eu passei para outras pessoas. */
@@ -60,10 +60,10 @@ export default async function Tarefas({ searchParams }: PageProps<"/tarefas">) {
 
       {sessao.veEquipe ? (
         <nav aria-label="Quais tarefas" className="mt-4 flex gap-2">
-          <Link href="/tarefas" aria-current={aba === "minhas" ? "page" : undefined} className={`${ABA} ${aba === "minhas" ? "border-roxo bg-roxo" : "border-[#4A4949]"}`}>
+          <Link href="/tarefas" aria-current={aba === "minhas" ? "page" : undefined} className={`${ABA} ${aba === "minhas" ? "border-roxo bg-roxo" : "border-linha-forte"}`}>
             Minhas
           </Link>
-          <Link href="/tarefas?aba=passei" aria-current={aba === "passei" ? "page" : undefined} className={`${ABA} ${aba === "passei" ? "border-roxo bg-roxo" : "border-[#4A4949]"}`}>
+          <Link href="/tarefas?aba=passei" aria-current={aba === "passei" ? "page" : undefined} className={`${ABA} ${aba === "passei" ? "border-roxo bg-roxo" : "border-linha-forte"}`}>
             Que eu passei
           </Link>
         </nav>
@@ -85,7 +85,7 @@ export default async function Tarefas({ searchParams }: PageProps<"/tarefas">) {
               {aba === "minhas" && eu ? (
                 <form action={atualizarMinhaTarefa} className="mt-3 flex flex-col gap-2">
                   <input type="hidden" name="tarefa" value={t.id} />
-                  <label className="text-xs font-semibold text-[#BDBDBD]">
+                  <label className="text-xs font-semibold text-suave">
                     Comentário
                     <textarea
                       name="comentario"

@@ -77,7 +77,7 @@ export function AtivarPush() {
   const textos: Record<Exclude<Estado, "carregando" | "sem-suporte">, string> = {
     instalar: "Para receber notificações no iPhone, adicione o app à tela de início (Compartilhar, Adicionar à Tela de Início) e abra por lá.",
     bloqueado: "As notificações estão bloqueadas neste aparelho. Libere nas configurações do navegador para receber avisos.",
-    desligado: "Receba um aviso no celular quando chegar tarefa, mensagem ou reunião nova.",
+    desligado: "Receba um aviso no celular quando chegar tarefa, mensagem, reunião ou evento novo.",
     ligado: "Notificações ligadas neste aparelho.",
   };
 

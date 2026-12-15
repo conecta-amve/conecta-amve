@@ -13,10 +13,10 @@ export function ListaOpcoes({ opcoes, rotulo }: { opcoes: Opcao[]; rotulo: strin
         <Link
           key={o.href + o.rotulo}
           href={o.href}
-          className="flex min-h-[60px] items-center gap-4 border-b border-[#2A2929] px-2 text-[17px] font-medium"
+          className="flex min-h-[60px] items-center gap-4 border-b border-linha px-2 text-[17px] font-medium"
         >
           <span
-            className={`flex size-10 shrink-0 items-center justify-center rounded-xl ${o.neutro ? "bg-[#2C2B2B]" : "bg-roxo"}`}
+            className={`flex size-10 shrink-0 items-center justify-center rounded-xl ${o.neutro ? "bg-elevado" : "bg-roxo"}`}
           >
             {o.icone}
           </span>
@@ -24,7 +24,7 @@ export function ListaOpcoes({ opcoes, rotulo }: { opcoes: Opcao[]; rotulo: strin
             <span>{o.rotulo}</span>
             {o.detalhe ? <span className="text-xs text-mutado">{o.detalhe}</span> : null}
           </span>
-          <IconeSeta className="size-[18px] text-[#8C8C8C]" />
+          <IconeSeta className="size-[18px] text-apagado" />
         </Link>
       ))}
     </nav>

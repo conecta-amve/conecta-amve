@@ -40,7 +40,7 @@ export default async function Reunioes() {
       <ol className="relative mt-4 border-l border-borda pl-5">
         {passadas.map((r) => (
           <li key={r.id} className="relative pb-6 opacity-60">
-            <span aria-hidden="true" className="absolute top-1.5 -left-[26px] size-3 rounded-full bg-[#4A4949]" />
+            <span aria-hidden="true" className="absolute top-1.5 -left-[26px] size-3 rounded-full bg-linha-forte" />
             <p className="text-xs font-semibold text-mutado first-letter:uppercase">{formatarDiaLongo(r.inicio)}</p>
             <div className="mt-1">
               <CartaoEvento evento={r} confirmar={false} />

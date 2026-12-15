@@ -8,7 +8,7 @@ export function BotaoSair() {
         type="submit"
         className="flex min-h-[60px] w-full items-center gap-4 px-2 text-left text-[17px] font-medium text-mutado"
       >
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#2C2B2B]">
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-elevado">
           <IconeSair />
         </span>
         Sair

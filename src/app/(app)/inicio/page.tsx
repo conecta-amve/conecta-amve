@@ -49,7 +49,7 @@ export default async function Inicio() {
       <section className="flex items-center gap-4 border-b-[6px] border-white px-7 py-10">
         <Avatar nome={nome} foto={sessao?.foto} tamanho="g" />
         <div className="flex min-w-0 flex-col gap-1">
-          <span className="text-[19px] text-[#E6E6E6]">Boas vindas</span>
+          <span className="text-[19px] text-texto-2">Boas vindas</span>
           <span className="truncate text-[28px] leading-tight font-medium">{nome}</span>
         </div>
       </section>
@@ -79,7 +79,7 @@ export default async function Inicio() {
               <span>{rotulo}</span>
             </>
           );
-          const classe = "flex flex-col items-center gap-2 text-[11px] text-[#E6E6E6]";
+          const classe = "flex flex-col items-center gap-2 text-[11px] text-texto-2";
           return href ? (
             <Link key={rotulo} href={href} className={classe}>
               {caixa}

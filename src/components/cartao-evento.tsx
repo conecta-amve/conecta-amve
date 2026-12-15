@@ -15,7 +15,7 @@ export function CartaoEvento({ evento, mostrarDia = true, confirmar = true }: { 
           // eslint-disable-next-line @next/next/no-img-element -- imagem do Storage, já reduzida no envio.
           <img src={evento.imagem_url} alt="" loading="lazy" className="mb-2 aspect-video w-full rounded-2xl bg-superficie object-cover" />
         ) : null}
-        <span className="text-xs text-[#BDBDBD]">
+        <span className="text-xs text-suave">
           {NOME_TIPO[evento.tipo]}
           {" · "}
           {mostrarDia ? `${formatarDia(evento.inicio)} · ` : ""}

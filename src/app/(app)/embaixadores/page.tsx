@@ -52,7 +52,7 @@ export default async function Embaixadores({ searchParams }: PageProps<"/embaixa
                 {p.instituicao ? <p className="truncate text-sm text-mutado">{p.instituicao}</p> : null}
                 <p className="mt-0.5 flex flex-wrap gap-1">
                   {p.grupos.map((g) => (
-                    <span key={g.nome} className="rounded-full bg-[#2A2929] px-2 py-0.5 text-[11px] font-semibold text-roxo-claro">
+                    <span key={g.nome} className="rounded-full bg-linha px-2 py-0.5 text-[11px] font-semibold text-roxo-claro">
                       {g.nome}
                       {g.papel === "coordenador" ? " · coord." : ""}
                     </span>

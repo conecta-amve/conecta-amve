@@ -63,7 +63,7 @@ export default async function Embaixador({ params }: PageProps<"/embaixadores/[i
         <h1 className="mt-1 text-xl font-bold">{p.nome}</h1>
         <div className="flex flex-wrap justify-center gap-1.5">
           {grupos.map((m) => (
-            <span key={m.grupos!.id} className="rounded-full bg-[#2A2929] px-2.5 py-1 text-xs font-semibold text-roxo-claro">
+            <span key={m.grupos!.id} className="rounded-full bg-linha px-2.5 py-1 text-xs font-semibold text-roxo-claro">
               {m.grupos!.nome} · {m.papel === "coordenador" ? "Coordenador" : "Embaixador"}
             </span>
           ))}
