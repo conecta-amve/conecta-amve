@@ -28,7 +28,7 @@ export default async function NoticiaPagina({ params }: PageProps<"/noticias/[id
         </Link>
         <p className="text-xs text-mutado">{formatarData(n.criado_em)}</p>
         <h1 className="mt-1 text-[22px] leading-tight font-semibold">{n.titulo}</h1>
-        <div className="mt-4 text-[16px] leading-relaxed whitespace-pre-line text-texto-2">{n.texto}</div>
+        <div className="texto-longo mt-4 text-[16px] leading-relaxed whitespace-pre-line text-texto-2">{n.texto}</div>
         {possoApagar ? (
           <details className="group mt-8">
             <summary className="flex h-10 w-fit cursor-pointer list-none items-center rounded-lg border border-borda px-4 text-sm font-semibold text-mutado group-open:hidden">
