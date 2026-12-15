@@ -156,3 +156,12 @@ body {
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
+
+/* Textos longos (notícia, descrição de evento, tarefa): justificados, com hifenização em
+   português para não abrir buracos entre as palavras. Títulos e textos curtos não usam. */
+@utility texto-longo {
+  text-align: justify;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+  overflow-wrap: break-word;
+}

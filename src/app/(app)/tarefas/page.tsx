@@ -80,7 +80,7 @@ export default async function Tarefas({ searchParams }: PageProps<"/tarefas">) {
                 {t.entrega ? <span className="text-mutado">Entrega {formatarEntrega(t.entrega)}</span> : null}
               </div>
               <h2 className={`mt-2 font-corpo text-[17px] font-semibold ${aba === "minhas" && eu?.concluida_em ? "line-through" : ""}`}>{t.titulo}</h2>
-              {t.descricao ? <p className="mt-1 text-sm whitespace-pre-line text-mutado">{t.descricao}</p> : null}
+              {t.descricao ? <p className="texto-longo mt-1 text-sm whitespace-pre-line text-mutado">{t.descricao}</p> : null}
 
               {aba === "minhas" && eu ? (
                 <form action={atualizarMinhaTarefa} className="mt-3 flex flex-col gap-2">
@@ -117,7 +117,7 @@ export default async function Tarefas({ searchParams }: PageProps<"/tarefas">) {
                       <li key={r.usuario_id} className="text-sm">
                         <span className={r.concluida_em ? "text-roxo-claro" : ""}>{r.concluida_em ? "✓ " : "○ "}</span>
                         {r.perfis?.nome || "Sem nome"}
-                        {r.comentario ? <span className="block pl-4 text-xs text-mutado">{r.comentario}</span> : null}
+                        {r.comentario ? <span className="texto-longo block pl-4 text-xs text-mutado">{r.comentario}</span> : null}
                       </li>
                     ))}
                   </ul>
