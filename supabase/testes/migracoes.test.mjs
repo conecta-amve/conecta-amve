@@ -18,7 +18,7 @@ await db.exec(`
   create role authenticated nologin;
   create role service_role nologin bypassrls;
   create schema auth;
-  create table auth.users (id uuid primary key default gen_random_uuid(), email text);
+  create table auth.users (id uuid primary key default gen_random_uuid(), email text, last_sign_in_at timestamptz);
   create function auth.uid() returns uuid language sql stable as $$
     select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid
   $$;
@@ -681,6 +681,34 @@ await teste("notificações: cada um escolhe o push por tipo, e evento novo tamb
   const reuniao = await criarEvento(ids.coord, { tipo: "reuniao", titulo: "Reunião com push", alcance: "grupos", grupos: [ids.gaspar] });
   assert.equal(await pushPendente(ids.emb, "reuniao", reuniao), true);
   await como(ids.emb, () => db.query("select public.salvar_preferencias_notificacao(true, true, true, true)"), { manter: true });
+});
+
+await teste("gestão: primeiro acesso gravado uma vez, Admin edita contato e só ele exclui (nunca a si)", async () => {
+  await db.query("insert into public.convites (email, papel, grupo_id) values ('novo@teste.local', 'embaixador', $1)", [ids.gaspar]);
+  const novo = await criarConta("novo@teste.local");
+  const acesso = async () => (await linhas("select primeiro_acesso_em from public.perfis where id = $1", [novo]))[0].primeiro_acesso_em;
+  assert.equal(await acesso(), null);
+  await db.query("update auth.users set last_sign_in_at = '2026-12-15 09:00-03' where id = $1", [novo]);
+  const primeiro = await acesso();
+  assert.ok(primeiro);
+  await db.query("update auth.users set last_sign_in_at = '2026-12-20 09:00-03' where id = $1", [novo]);
+  assert.equal((await acesso()).getTime(), primeiro.getTime());
+  await falha(() => como(novo, () => db.query("update public.perfis set primeiro_acesso_em = null where id = $1", [novo])), /permission denied/);
+
+  await como(ids.admin, () => db.query("update public.perfis_contato set telefone = '47 99999-0000' where usuario_id = $1", [novo]), { manter: true });
+  assert.equal((await linhas("select telefone from public.perfis_contato where usuario_id = $1", [novo]))[0].telefone, "47 99999-0000");
+  await como(ids.coord, () => db.query("update public.perfis_contato set telefone = 'x' where usuario_id = $1", [novo]), { manter: true });
+  assert.equal((await linhas("select telefone from public.perfis_contato where usuario_id = $1", [novo]))[0].telefone, "47 99999-0000");
+
+  const pode = (quem, alvo) => como(quem, async () => (await linhas("select public.posso_excluir($1) as ok", [alvo]))[0].ok);
+  assert.equal(await pode(ids.admin, novo), true);
+  assert.equal(await pode(ids.admin, ids.admin), false);
+  assert.equal(await pode(ids.coord, novo), false);
+  assert.equal(await pode(novo, novo), false);
+
+  // Excluir uma conta com histórico (mensagens, tarefas, presenças, alertas) não trava em nenhuma tabela.
+  await db.query("delete from auth.users where id = $1", [ids.emb]);
+  assert.equal((await linhas("select 1 from public.perfis where id = $1", [ids.emb])).length, 0);
 });
 
 console.log(`\n${total - falhas} de ${total} testes passaram.`);

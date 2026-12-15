@@ -143,20 +143,76 @@ export function EditarGrupo({ grupo }: { grupo: { id: string; nome: string; cida
   );
 }
 
-export function EditarPessoa({ pessoa }: { pessoa: { id: string; nome: string; email: string } }) {
+export type PessoaCompleta = {
+  id: string;
+  nome: string;
+  email: string;
+  nascimento: string;
+  instituicao: string;
+  helice: string;
+  cidade: string;
+  telefone: string;
+  instagram: string;
+  linkedin: string;
+};
+
+const HELICES = [
+  ["governo", "Governo"],
+  ["academia", "Academia"],
+  ["empresa", "Empresa"],
+  ["sociedade_civil", "Sociedade civil"],
+];
+
+/** Perfil completo editado pelo Admin. A foto só a própria pessoa troca. */
+export function EditarPessoa({ pessoa }: { pessoa: PessoaCompleta }) {
   const [r, acao, enviando] = useActionState(editarPessoa, inicial);
   return (
-    <form action={acao} className="flex flex-col">
+    <form action={acao} className="flex flex-col gap-4">
       <input type="hidden" name="id" value={pessoa.id} />
       <label className={ROTULO}>
-        Nome
+        Nome completo
         <input name="nome" required defaultValue={pessoa.nome} className={CAMPO} />
       </label>
-      <label className={`${ROTULO} mt-4`}>
+      <label className={ROTULO}>
         E-mail de login
         <input name="email" type="email" required defaultValue={pessoa.email} className={CAMPO} />
       </label>
-      <button type="submit" disabled={enviando} className={`${BOTAO} mt-5`}>
+      <label className={ROTULO}>
+        Data de nascimento
+        <input name="nascimento" type="date" defaultValue={pessoa.nascimento} className={CAMPO} />
+      </label>
+      <label className={ROTULO}>
+        Instituição
+        <input name="instituicao" maxLength={120} defaultValue={pessoa.instituicao} className={CAMPO} />
+      </label>
+      <label className={ROTULO}>
+        Hélice
+        <select name="helice" defaultValue={pessoa.helice} className={CAMPO}>
+          <option value="">Escolha</option>
+          {HELICES.map(([valor, rotulo]) => (
+            <option key={valor} value={valor}>
+              {rotulo}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className={ROTULO}>
+        Cidade
+        <input name="cidade" maxLength={80} defaultValue={pessoa.cidade} className={CAMPO} />
+      </label>
+      <label className={ROTULO}>
+        Telefone
+        <input name="telefone" type="tel" maxLength={30} defaultValue={pessoa.telefone} className={CAMPO} />
+      </label>
+      <label className={ROTULO}>
+        Instagram
+        <input name="instagram" maxLength={200} defaultValue={pessoa.instagram} placeholder="@perfil" autoCapitalize="none" className={CAMPO} />
+      </label>
+      <label className={ROTULO}>
+        LinkedIn
+        <input name="linkedin" inputMode="url" maxLength={200} defaultValue={pessoa.linkedin} placeholder="https://linkedin.com/in/perfil" autoCapitalize="none" className={CAMPO} />
+      </label>
+      <button type="submit" disabled={enviando} className={`${BOTAO} mt-1`}>
         {enviando ? "Salvando..." : "Salvar"}
       </button>
       <Aviso r={r} />
