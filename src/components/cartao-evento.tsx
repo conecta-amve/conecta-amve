@@ -58,8 +58,9 @@ export function CartaoEvento({
               <div className={`font-titulo leading-none font-semibold ${destaque ? "text-[32px]" : "text-xl"}`} style={{ color: cor }}>
                 {data.dia}
               </div>
-              <div className={`mt-1 font-titulo font-medium tracking-[0.08em] text-mutado ${destaque ? "text-xs" : "text-[10px]"}`}>
-                {destaque ? data.mes : data.semana}
+              <div className={`mt-1 font-titulo font-semibold tracking-[0.08em] text-texto ${destaque ? "text-xs" : "text-[10px]"}`}>{data.mes}</div>
+              <div className={`mt-0.5 font-titulo font-medium tracking-[0.08em] text-mutado ${destaque ? "text-[11px]" : "text-[9px]"}`}>
+                {data.semana}
               </div>
             </div>
             <div className="min-w-0 flex-1">
