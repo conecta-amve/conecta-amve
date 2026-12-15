@@ -193,7 +193,7 @@ export default async function Reunioes({ searchParams }: PageProps<"/reunioes">)
       <Link
         href="/agenda/novo"
         aria-label="Nova reunião"
-        className="fixed right-[max(1.25rem,calc(50%-14rem+1.25rem))] bottom-[calc(6.25rem+env(safe-area-inset-bottom))] z-10 flex size-14 items-center justify-center rounded-full bg-roxo font-titulo text-[22px] leading-none font-medium shadow-[0_8px_24px_rgba(102,0,144,0.45)]"
+        className="fixed right-[max(1.25rem,calc(50%-14rem+1.25rem))] bottom-[calc(6.25rem+var(--base-barra))] z-10 flex size-14 items-center justify-center rounded-full bg-roxo font-titulo text-[22px] leading-none font-medium shadow-[0_8px_24px_rgba(102,0,144,0.45)]"
       >
         +
       </Link>
