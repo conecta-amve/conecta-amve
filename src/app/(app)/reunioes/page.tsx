@@ -3,7 +3,7 @@ import Link from "next/link";
 
 import { Avatar } from "@/components/avatar";
 import { CartaoEvento } from "@/components/cartao-evento";
-import { NOME_HELICE } from "@/lib/embaixadores";
+import { QuadroHelices } from "@/components/helices";
 import { CAMPOS_AGENDA, formatarHora, inicioDeHoje, partesDaData, type ItemAgenda } from "@/lib/eventos";
 import { carregarSessao } from "@/lib/sessao";
 import { criarClienteSupabase } from "@/lib/supabase/server";
@@ -14,14 +14,6 @@ export const metadata: Metadata = { title: "Reuniões" };
 type Membro = { usuario_id: string; perfis: { nome: string; foto_url: string | null; helice: string | null; ativo: boolean } | null };
 type Resumo = { reunioes_ano: number; reunioes_feitas: number; presenca_media: number | null };
 type Respostas = { vou: number; talvez: number; nao_vou: number };
-
-const HELICES = ["governo", "academia", "empresa", "sociedade_civil"] as const;
-const COR_HELICE: Record<(typeof HELICES)[number], string> = {
-  governo: "var(--cor-reuniao)",
-  academia: "var(--cor-conecta)",
-  empresa: "var(--cor-eco)",
-  sociedade_civil: "var(--cor-pessoal)",
-};
 
 /**
  * Reuniões: o grupo em números (membros, presença média, reuniões no ano, hélices) e a
@@ -53,9 +45,6 @@ export default async function Reunioes({ searchParams }: PageProps<"/reunioes">)
 
   const membros = (membrosRes.data ?? []).filter((m) => m.perfis?.ativo !== false && m.perfis);
   const resumo = (resumoRes.data as Resumo[] | null)?.[0];
-  const porHelice = new Map<string, number>();
-  for (const m of membros) if (m.perfis?.helice) porHelice.set(m.perfis.helice, (porHelice.get(m.perfis.helice) ?? 0) + 1);
-  const presentes = HELICES.filter((h) => porHelice.get(h)).length;
 
   return (
     <div className="px-5 pt-[22px]">
@@ -108,32 +97,9 @@ export default async function Reunioes({ searchParams }: PageProps<"/reunioes">)
             </div>
           </section>
 
-          <section aria-labelledby="helices" className="pt-[22px]">
-            <h2 id="helices" className="rotulo mb-1.5 text-eco">
-              Quatro hélices
-            </h2>
-            <p className="mb-2.5 font-titulo text-sm leading-snug font-medium">
-              {presentes} de 4 hélices já participam em {grupo.nome}.
-            </p>
-            <ul className="rounded-xl border border-borda bg-superficie px-4 pt-0.5 pb-1">
-              {HELICES.map((h, i) => {
-                const n = porHelice.get(h) ?? 0;
-                return (
-                  <li key={h} className={`flex items-center gap-2.5 py-[11px] ${i ? "border-t border-borda" : ""}`}>
-                    <span
-                      aria-hidden="true"
-                      className={`flex size-[22px] items-center justify-center rounded-full font-titulo text-xs font-semibold ${n ? "text-sobre-cor" : "border-[1.5px]"}`}
-                      style={n ? { background: COR_HELICE[h] } : { borderColor: "var(--cor-eco)", color: "var(--cor-eco)" }}
-                    >
-                      {n ? "✓" : "?"}
-                    </span>
-                    <span className="flex-1 text-[13px] font-semibold">{NOME_HELICE[h]}</span>
-                    <span className="text-xs text-mutado">{n ? `${n} ${n === 1 ? "pessoa" : "pessoas"}` : "falta convidar"}</span>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
+          <div className="pt-[22px]">
+            <QuadroHelices grupo={grupo.nome} helices={membros.map((m) => m.perfis?.helice)} />
+          </div>
         </>
       ) : (
         <>

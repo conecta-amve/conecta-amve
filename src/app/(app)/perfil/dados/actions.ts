@@ -2,13 +2,13 @@
 
 import { revalidatePath } from "next/cache";
 
+import { VALORES_HELICE } from "@/lib/embaixadores";
 import { supabaseUrl } from "@/lib/env";
 import { normalizarRede } from "@/lib/redes";
 import { criarClienteSupabase } from "@/lib/supabase/server";
 
 export type ResultadoDados = { ok?: string; erro?: string };
 
-const HELICES = ["governo", "academia", "empresa", "sociedade_civil"];
 
 /** Salva os dados do próprio perfil. A RLS só deixa cada um mexer no seu. */
 export async function salvarDados(_anterior: ResultadoDados, formData: FormData): Promise<ResultadoDados> {
@@ -18,7 +18,7 @@ export async function salvarDados(_anterior: ResultadoDados, formData: FormData)
   const helice = texto("helice") || null;
   if (nome.length < 2) return { erro: "Informe o nome completo." };
   if (nascimento && !/^\d{4}-\d{2}-\d{2}$/.test(nascimento)) return { erro: "Data de nascimento inválida." };
-  if (helice && !HELICES.includes(helice)) return { erro: "Escolha a hélice." };
+  if (helice && !VALORES_HELICE.includes(helice)) return { erro: "Escolha a hélice." };
   const instagram = normalizarRede(texto("instagram"), "instagram");
   const linkedin = normalizarRede(texto("linkedin"), "linkedin");
   if (instagram === undefined) return { erro: "Instagram: use o @ ou o link do perfil." };
