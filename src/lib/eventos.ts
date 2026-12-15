@@ -32,10 +32,16 @@ export type ItemAgenda = {
   posso_editar: boolean;
   lembrar_1_dia_antes: boolean;
   imagem_url: string | null;
+  formato_id: string | null;
+  /** Nome do formato (Café & Conexões, Innovation Day...), vindo da view. */
+  formato: string | null;
 };
 
+/** Formato de evento cadastrado pelo Admin. */
+export type Formato = { id: string; nome: string; ativo: boolean; ordem: number };
+
 export const CAMPOS_AGENDA =
-  "id, tipo, titulo, descricao, inicio, fim, local, link_online, alcance, criado_por, na_minha, grupos, minha_resposta, categorias, posso_editar, lembrar_1_dia_antes, imagem_url";
+  "id, tipo, titulo, descricao, inicio, fim, local, link_online, alcance, criado_por, na_minha, grupos, minha_resposta, categorias, posso_editar, lembrar_1_dia_antes, imagem_url, formato_id, formato";
 
 export const NOME_TIPO: Record<Tipo, string> = { reuniao: "Reunião", evento: "Evento", lembrete: "Lembrete" };
 

@@ -28,19 +28,23 @@ export default async function Agenda({ searchParams }: PageProps<"/agenda">) {
   const filtro = FILTROS.some((f) => f.valor === parametros.filtro) ? String(parametros.filtro) : "minha";
   const grupo = grupos.find((g) => g.id === parametros.grupo)?.id ?? grupos[0]?.id;
   const categoria = CATEGORIAS.find((c) => c.valor === parametros.cat)?.valor;
+  const supabase = await criarClienteSupabase();
+  const { data: listaFormatos } = await supabase.from("formatos_evento").select("id, nome").eq("ativo", true).order("ordem").order("nome");
+  const formatos = listaFormatos ?? [];
+  const formato = formatos.find((f) => f.id === parametros.fmt)?.id;
   const hoje = chaveDia(new Date().toISOString());
   const mesAtual = hoje.slice(0, 7);
   const mes = typeof parametros.mes === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(parametros.mes) ? parametros.mes : mesAtual;
   const link = (mudar: Record<string, string | undefined>) => {
     const p = new URLSearchParams();
-    const atual = { filtro, grupo: filtro === "grupo" ? grupo : undefined, cat: categoria, mes: mes === mesAtual ? undefined : mes, ...mudar };
+    const atual = { filtro, grupo: filtro === "grupo" ? grupo : undefined, cat: categoria, fmt: formato, mes: mes === mesAtual ? undefined : mes, ...mudar };
     for (const [k, v] of Object.entries(atual)) if (v) p.set(k, v);
     return `/agenda?${p.toString()}`;
   };
 
-  const supabase = await criarClienteSupabase();
   let consulta = supabase.from("agenda").select(CAMPOS_AGENDA).gte("inicio", inicioDoMes(mes)).lt("inicio", inicioDoMes(somarMes(mes, 1))).order("inicio").limit(200);
   if (categoria) consulta = consulta.contains("categorias", [categoria]);
+  if (formato) consulta = consulta.eq("formato_id", formato);
   if (filtro === "minha") consulta = consulta.eq("na_minha", true);
   if (filtro === "grupo") consulta = grupo ? consulta.contains("grupos", [grupo]) : consulta.eq("id", "00000000-0000-0000-0000-000000000000");
   const { data } = await consulta.returns<ItemAgenda[]>();
@@ -106,6 +110,21 @@ export default async function Agenda({ searchParams }: PageProps<"/agenda">) {
           </Link>
         ))}
       </nav>
+
+      {formatos.length ? (
+        <nav aria-label="Formato" className="-mx-5 mt-3 flex gap-2 overflow-x-auto px-5 pb-1">
+          {[{ id: undefined, nome: "Todos os formatos" }, ...formatos].map((f) => (
+            <Link
+              key={f.nome}
+              href={link({ fmt: f.id })}
+              aria-current={formato === f.id ? "page" : undefined}
+              className={`h-8 shrink-0 rounded-full border px-3 text-xs leading-[30px] font-semibold whitespace-nowrap ${formato === f.id ? "border-reuniao text-texto" : "border-borda text-mutado"}`}
+            >
+              {f.nome}
+            </Link>
+          ))}
+        </nav>
+      ) : null}
 
       <ul aria-label="Legenda de cores" className="mt-3.5 flex flex-wrap gap-x-3.5 gap-y-1.5 text-xs text-mutado">
         {LEGENDA.map((l) => (

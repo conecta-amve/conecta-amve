@@ -24,6 +24,7 @@ export default async function EventoPagina({ params, searchParams }: PageProps<"
 
   const etiquetas = [
     NOME_TIPO[e.tipo],
+    e.formato,
     e.alcance === "pessoal" ? "Só você" : e.alcance === "publico" ? "Aberto" : null,
     ...(e.categorias ?? []).map((c) => NOME_CATEGORIA[c]),
   ].filter(Boolean);

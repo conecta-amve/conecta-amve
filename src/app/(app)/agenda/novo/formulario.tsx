@@ -21,6 +21,7 @@ export type EventoEditavel = {
   link: string;
   descricao: string;
   categorias: string[];
+  formato: string;
   lembrar: boolean;
   alcance: string;
   paraQuem: string;
@@ -77,12 +78,15 @@ export function FormularioNovo({
   perfil,
   grupos,
   pessoas,
+  formatos,
   evento,
 }: {
   usuario: string;
   perfil: Perfil;
   grupos: Item[];
   pessoas: Item[];
+  /** Formatos ativos cadastrados pelo Admin (Café & Conexões, Innovation Day...). */
+  formatos: Item[];
   evento?: EventoEditavel;
 }) {
   const [r, acao, enviando] = useActionState<ResultadoEvento, FormData>(evento ? editarEvento : criarEvento, {});
@@ -148,6 +152,20 @@ export function FormularioNovo({
             ))}
           </div>
         </fieldset>
+
+        {formatos.length && tipo !== "lembrete" ? (
+          <label className={ROTULO}>
+            Formato (opcional)
+            <select name="formato" defaultValue={evento?.formato ?? ""} className={CAMPO}>
+              <option value="">Sem formato</option>
+              {formatos.map((f) => (
+                <option key={f.id} value={f.id}>
+                  {f.nome}
+                </option>
+              ))}
+            </select>
+          </label>
+        ) : null}
 
         <ImagemEvento usuario={usuario} atual={evento?.imagem} />
 

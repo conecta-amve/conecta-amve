@@ -65,7 +65,7 @@ export function CartaoEvento({
             <div className="min-w-0 flex-1">
               {destaque ? null : (
                 <span className="inline-block rounded-full border px-2.5 py-0.5 font-titulo text-[10px] font-semibold" style={{ borderColor: cor, color: cor }}>
-                  {etiquetaDoEvento(evento)}
+                  {evento.formato ?? etiquetaDoEvento(evento)}
                 </span>
               )}
               <h3 className={`font-titulo leading-tight font-medium ${destaque ? "mb-1 text-[15px]" : "mt-1.5 mb-0.5 text-sm"}`}>{evento.titulo}</h3>

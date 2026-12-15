@@ -731,5 +731,25 @@ await teste("resumos: grupo só para quem é dele, respostas só para quem vê o
   await falha(() => como(ids.pom, () => db.query("select * from public.resumo_respostas($1)", [passada])), /não encontrado/);
 });
 
+await teste("formatos de evento: só o Admin cadastra, todos leem, quem edita o evento escolhe", async () => {
+  const lidos = await como(ids.pom, () => linhas("select nome from public.formatos_evento order by ordem"));
+  assert.equal(lidos[0].nome, "Café & Conexões");
+  await falha(() => como(ids.coord, () => db.query("insert into public.formatos_evento (nome) values ('Meetup')")), /row-level security/);
+  const [novo] = await como(ids.admin, () => linhas("insert into public.formatos_evento (nome, ordem) values ('Meetup', 9) returning id"), { manter: true });
+  await como(ids.coord, () => db.query("update public.formatos_evento set nome = 'X' where id = $1", [novo.id]), { manter: true });
+  assert.equal((await linhas("select nome from public.formatos_evento where id = $1", [novo.id]))[0].nome, "Meetup");
+
+  const cafe = await criarEvento(ids.coord, { tipo: "evento", titulo: "Café formato", alcance: "grupos", grupos: [ids.gaspar] });
+  await como(ids.coord, () => db.query("update public.eventos set formato_id = $1 where id = $2", [novo.id, cafe]), { manter: true });
+  const [ag] = await como(ids.admin, () => linhas("select formato from public.agenda where id = $1", [cafe]));
+  assert.equal(ag.formato, "Meetup");
+  // Quem não gerencia o evento não muda o formato.
+  await como(ids.pom, () => db.query("update public.eventos set formato_id = null where id = $1", [cafe]), { manter: true });
+  assert.equal((await linhas("select formato_id from public.eventos where id = $1", [cafe]))[0].formato_id, novo.id);
+  // Apagar o formato só tira o formato do evento.
+  await como(ids.admin, () => db.query("delete from public.formatos_evento where id = $1", [novo.id]), { manter: true });
+  assert.equal((await linhas("select formato_id from public.eventos where id = $1", [cafe]))[0].formato_id, null);
+});
+
 console.log(`\n${total - falhas} de ${total} testes passaram.`);
 if (falhas) process.exit(1);
