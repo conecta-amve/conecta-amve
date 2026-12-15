@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 
 import { BOTAO, CAMPO, ROTULO } from "@/components/estilos";
+import { HELICES } from "@/lib/embaixadores";
 import { cadastrarPessoa, criarGrupo, editarGrupo, editarPessoa, gerarNovaSenha, incluirNoGrupo, type Resultado } from "./actions";
 
 const inicial: Resultado = {};
@@ -156,13 +157,6 @@ export type PessoaCompleta = {
   linkedin: string;
 };
 
-const HELICES = [
-  ["governo", "Governo"],
-  ["academia", "Academia"],
-  ["empresa", "Empresa"],
-  ["sociedade_civil", "Sociedade civil"],
-];
-
 /** Perfil completo editado pelo Admin. A foto só a própria pessoa troca. */
 export function EditarPessoa({ pessoa }: { pessoa: PessoaCompleta }) {
   const [r, acao, enviando] = useActionState(editarPessoa, inicial);
@@ -189,7 +183,7 @@ export function EditarPessoa({ pessoa }: { pessoa: PessoaCompleta }) {
         Hélice
         <select name="helice" defaultValue={pessoa.helice} className={CAMPO}>
           <option value="">Escolha</option>
-          {HELICES.map(([valor, rotulo]) => (
+          {HELICES.map(({ valor, rotulo }) => (
             <option key={valor} value={valor}>
               {rotulo}
             </option>

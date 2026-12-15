@@ -5,6 +5,7 @@ import { useActionState, useRef, useState } from "react";
 
 import { Avatar } from "@/components/avatar";
 import { BOTAO, CAMPO, ROTULO } from "@/components/estilos";
+import { HELICES } from "@/lib/embaixadores";
 import { IconeVoltar } from "@/components/icones";
 import { prepararImagem } from "@/lib/imagem";
 import { criarClienteNavegador } from "@/lib/supabase/cliente";
@@ -22,13 +23,6 @@ type Dados = {
   instagram: string;
   linkedin: string;
 };
-
-const HELICES = [
-  ["governo", "Governo"],
-  ["academia", "Academia"],
-  ["empresa", "Empresa"],
-  ["sociedade_civil", "Sociedade civil"],
-];
 
 export function FormularioDados({ usuario, dados }: { usuario: string; dados: Dados }) {
   const [r, acao, enviando] = useActionState<ResultadoDados, FormData>(salvarDados, {});
@@ -107,7 +101,7 @@ export function FormularioDados({ usuario, dados }: { usuario: string; dados: Da
           Hélice
           <select name="helice" defaultValue={dados.helice} className={CAMPO}>
             <option value="">Escolha</option>
-            {HELICES.map(([valor, rotulo]) => (
+            {HELICES.map(({ valor, rotulo }) => (
               <option key={valor} value={valor}>
                 {rotulo}
               </option>

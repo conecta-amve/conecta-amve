@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { QuadroHelices } from "@/components/helices";
 import { IconeVoltar } from "@/components/icones";
 import { Interruptor } from "@/components/interruptor";
 import { carregarSessao } from "@/lib/sessao";
@@ -11,7 +12,7 @@ import { EditarGrupo } from "../../formularios";
 
 export const metadata: Metadata = { title: "Editar grupo" };
 
-type Membro = { usuario_id: string; papel: string; perfis: { nome: string } | null };
+type Membro = { usuario_id: string; papel: string; perfis: { nome: string; helice: string | null } | null };
 
 /** Edição de um grupo pelo Admin: dados, ativo e quem está nele. */
 export default async function EditarGrupoPagina({ params }: PageProps<"/equipe/grupo/[id]">) {
@@ -22,7 +23,7 @@ export default async function EditarGrupoPagina({ params }: PageProps<"/equipe/g
   const supabase = await criarClienteSupabase();
   const [{ data: grupo }, { data: membros }] = await Promise.all([
     supabase.from("grupos").select("id, nome, cidade, descricao, ativo").eq("id", id).maybeSingle(),
-    supabase.from("membros_grupo").select("usuario_id, papel, perfis(nome)").eq("grupo_id", id).returns<Membro[]>(),
+    supabase.from("membros_grupo").select("usuario_id, papel, perfis(nome, helice)").eq("grupo_id", id).returns<Membro[]>(),
   ]);
   if (!grupo) notFound();
 
@@ -43,6 +44,10 @@ export default async function EditarGrupoPagina({ params }: PageProps<"/equipe/g
       <section className="mt-5 rounded-2xl bg-superficie p-5 ring-1 ring-borda">
         <EditarGrupo grupo={grupo} />
       </section>
+
+      <div className="mt-6 px-2">
+        <QuadroHelices grupo={grupo.nome} helices={ordenados.map((m) => m.perfis?.helice)} />
+      </div>
 
       <section className="mt-6">
         <h2 className="px-2 font-corpo text-[17px] font-semibold">Membros</h2>

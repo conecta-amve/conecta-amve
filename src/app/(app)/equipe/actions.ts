@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
+import { VALORES_HELICE } from "@/lib/embaixadores";
 import { normalizarRede } from "@/lib/redes";
 import { gerarSenhaTemporaria } from "@/lib/senha";
 import { criarClienteAdmin } from "@/lib/supabase/admin";
@@ -122,7 +123,6 @@ export async function editarGrupo(_anterior: Resultado, formData: FormData): Pro
   return { ok: "Grupo salvo." };
 }
 
-const HELICES = ["governo", "academia", "empresa", "sociedade_civil"];
 
 /**
  * Admin edita o perfil completo de uma pessoa. Perfil e contato passam pela RLS (o Admin pode);
@@ -138,7 +138,7 @@ export async function editarPessoa(_anterior: Resultado, formData: FormData): Pr
   if (nome.length < 2) return { erro: "Informe o nome." };
   if (!EMAIL.test(email)) return { erro: "Informe um e-mail válido." };
   if (nascimento && !/^\d{4}-\d{2}-\d{2}$/.test(nascimento)) return { erro: "Data de nascimento inválida." };
-  if (helice && !HELICES.includes(helice)) return { erro: "Escolha a hélice." };
+  if (helice && !VALORES_HELICE.includes(helice)) return { erro: "Escolha a hélice." };
   const instagram = normalizarRede(texto("instagram"), "instagram");
   const linkedin = normalizarRede(texto("linkedin"), "linkedin");
   if (instagram === undefined) return { erro: "Instagram: use o @ ou o link do perfil." };

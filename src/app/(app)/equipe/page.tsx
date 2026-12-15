@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import { MatrizHelices } from "@/components/helices";
 import { IconeSeta } from "@/components/icones";
 import { Interruptor } from "@/components/interruptor";
 import { formatarDataHora } from "@/lib/eventos";
@@ -12,7 +13,7 @@ import { NovaPessoa, NovaSenha, NovoGrupo } from "./formularios";
 
 export const metadata: Metadata = { title: "Pessoas e grupos" };
 
-type Perfil = { id: string; nome: string; eh_admin: boolean; ativo: boolean; primeiro_acesso_em: string | null };
+type Perfil = { id: string; nome: string; eh_admin: boolean; ativo: boolean; primeiro_acesso_em: string | null; helice: string | null };
 type Membro = { grupo_id: string; usuario_id: string; papel: "coordenador" | "embaixador" };
 type Grupo = { id: string; nome: string; cidade: string | null; ativo: boolean };
 
@@ -33,7 +34,7 @@ export default async function Equipe({ searchParams }: PageProps<"/equipe">) {
   const [{ data: grupos }, { data: membros }, { data: perfis }] = await Promise.all([
     supabase.from("grupos").select("id, nome, cidade, ativo").order("nome").returns<Grupo[]>(),
     supabase.from("membros_grupo").select("grupo_id, usuario_id, papel").returns<Membro[]>(),
-    supabase.from("perfis").select("id, nome, eh_admin, ativo, primeiro_acesso_em").order("nome").returns<Perfil[]>(),
+    supabase.from("perfis").select("id, nome, eh_admin, ativo, primeiro_acesso_em, helice").order("nome").returns<Perfil[]>(),
   ]);
 
   const coordeno = new Set(sessao.grupos.filter((g) => g.papel === "coordenador").map((g) => g.id));
@@ -150,6 +151,22 @@ export default async function Equipe({ searchParams }: PageProps<"/equipe">) {
             })}
             {grupos?.length ? null : <li className="px-2 py-3 text-sm text-mutado">Nenhum grupo ainda.</li>}
           </ul>
+
+          {grupos?.some((g) => g.ativo) ? (
+            <MatrizHelices
+              grupos={(grupos ?? [])
+                .filter((g) => g.ativo)
+                .map((g) => ({
+                  id: g.id,
+                  nome: g.nome,
+                  helices: (membros ?? [])
+                    .filter((m) => m.grupo_id === g.id)
+                    .map((m) => (perfis ?? []).find((p) => p.id === m.usuario_id))
+                    .filter((p) => p?.ativo)
+                    .map((p) => p!.helice),
+                }))}
+            />
+          ) : null}
         </>
       )}
     </div>
