@@ -16,7 +16,7 @@ export function BotoesPresenca({ evento, atual }: { evento: string; atual: Respo
             name="resposta"
             value={valor}
             aria-pressed={marcado}
-            className={`h-11 flex-1 rounded-xl border text-sm font-semibold ${marcado ? "border-roxo-claro bg-roxo" : "border-[#4A4949]"}`}
+            className={`h-11 flex-1 rounded-xl border text-sm font-semibold ${marcado ? "border-roxo-claro bg-roxo" : "border-linha-forte"}`}
           >
             {rotulo}
           </button>

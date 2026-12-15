@@ -63,7 +63,7 @@ export function NaoLidos({ usuario, inicial, children }: { usuario: string; inic
 }
 
 /** Ponto rosa da marca sobre um ícone. */
-export function PontoRosa({ className = "top-2 right-2", anel = "ring-[#2A2929]" }: { className?: string; anel?: string }) {
+export function PontoRosa({ className = "top-2 right-2", anel = "ring-linha" }: { className?: string; anel?: string }) {
   return <span aria-hidden="true" className={`absolute size-2.5 rounded-full bg-[#F87D73] ring-2 ${anel} ${className}`} />;
 }
 
@@ -74,7 +74,7 @@ export function BotaoMensagens() {
     <Link
       href="/mensagens"
       aria-label={mensagens ? "Mensagens, há mensagens não lidas" : "Mensagens"}
-      className="relative flex size-[46px] items-center justify-center rounded-full bg-[#2A2929]"
+      className="relative flex size-[46px] items-center justify-center rounded-full bg-linha"
     >
       <IconeMensagem />
       {mensagens ? <PontoRosa /> : null}

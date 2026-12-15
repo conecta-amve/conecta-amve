@@ -151,3 +151,13 @@ export function IconeNoticia({ className = "size-5" }: Props) {
     </svg>
   );
 }
+
+export function IconeAjustes({ className = "size-5" }: Props) {
+  return (
+    <svg viewBox="0 0 24 24" strokeWidth={1.6} className={className} {...base}>
+      <path d="M4 7h9M17 7h3M4 17h3M11 17h9" />
+      <circle cx="15" cy="7" r="2" />
+      <circle cx="9" cy="17" r="2" />
+    </svg>
+  );
+}

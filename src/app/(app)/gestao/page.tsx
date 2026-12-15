@@ -60,18 +60,18 @@ export default async function Gestao() {
 
       <nav aria-label="Cadastros" className="mt-4 flex flex-col">
         {atalhos.map((a) => (
-          <Link key={a.href} href={a.href} className="flex min-h-[64px] items-center gap-4 border-b border-[#2A2929] px-2 text-[17px] font-medium">
+          <Link key={a.href} href={a.href} className="flex min-h-[64px] items-center gap-4 border-b border-linha px-2 text-[17px] font-medium">
             <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-roxo">{a.icone}</span>
             <span className="flex flex-1 flex-col">
               {a.rotulo}
               <span className="text-xs text-mutado">{a.detalhe}</span>
             </span>
-            <IconeSeta className="size-[18px] text-[#8C8C8C]" />
+            <IconeSeta className="size-[18px] text-apagado" />
           </Link>
         ))}
         {EM_BREVE.map((rotulo) => (
-          <div key={rotulo} className="flex min-h-[56px] items-center gap-4 border-b border-[#2A2929] px-2 text-[17px] font-medium text-mutado">
-            <span className="size-10 shrink-0 rounded-xl bg-[#2C2B2B]" aria-hidden="true" />
+          <div key={rotulo} className="flex min-h-[56px] items-center gap-4 border-b border-linha px-2 text-[17px] font-medium text-mutado">
+            <span className="size-10 shrink-0 rounded-xl bg-elevado" aria-hidden="true" />
             <span className="flex-1">{rotulo}</span>
             <span className="text-xs">em breve</span>
           </div>

@@ -6,12 +6,91 @@
   --cor-superficie: #1a1919;
   --cor-borda: #3a3939;
   --cor-texto: #f4f2f7;
+  --cor-texto-2: #e6e6e6;
+  --cor-suave: #bdbdbd;
+  --cor-apagado: #8c8c8c;
   --cor-mutado: #a7a3ad;
+  --cor-linha: #2a2929;
+  --cor-linha-forte: #4a4949;
+  --cor-elevado: #2c2b2b;
   --cor-roxo: #5b0e91;
   --cor-roxo-claro: #c99bf0;
+  --cor-roxo-fundo: #1e1a22;
+  --cor-roxo-borda: #3b2b4a;
   --cor-cinza: #cbd3dd;
   --cor-erro: #ff6b6b;
+  --cor-vidro: rgba(28, 28, 30, 0.42);
   color-scheme: dark;
+}
+
+/* Tema claro: mesmas variáveis, outros valores. Ligado em Configurações (cookie "tema"). */
+:root[data-tema="claro"] {
+  --cor-fundo: #f5f3f8;
+  --cor-superficie: #ffffff;
+  --cor-borda: #ddd8e3;
+  --cor-texto: #1b1820;
+  --cor-texto-2: #2a2630;
+  --cor-suave: #5e5866;
+  --cor-apagado: #8a8491;
+  --cor-mutado: #6b6573;
+  --cor-linha: #e6e1ec;
+  --cor-linha-forte: #c9c2d1;
+  --cor-elevado: #ece8f1;
+  --cor-roxo-claro: #6e1fad;
+  --cor-roxo-fundo: #f1e7fa;
+  --cor-roxo-borda: #d9c3ee;
+  --cor-erro: #d93a3a;
+  --cor-vidro: rgba(255, 255, 255, 0.55);
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: light) {
+  :root[data-tema="auto"] {
+    --cor-fundo: #f5f3f8;
+    --cor-superficie: #ffffff;
+    --cor-borda: #ddd8e3;
+    --cor-texto: #1b1820;
+    --cor-texto-2: #2a2630;
+    --cor-suave: #5e5866;
+    --cor-apagado: #8a8491;
+    --cor-mutado: #6b6573;
+    --cor-linha: #e6e1ec;
+    --cor-linha-forte: #c9c2d1;
+    --cor-elevado: #ece8f1;
+    --cor-roxo-claro: #6e1fad;
+    --cor-roxo-fundo: #f1e7fa;
+    --cor-roxo-borda: #d9c3ee;
+    --cor-erro: #d93a3a;
+    --cor-vidro: rgba(255, 255, 255, 0.55);
+    color-scheme: light;
+  }
+}
+
+/* Em qualquer tema, o que tem fundo roxo cheio leva texto claro (classes de texto explícitas ainda ganham). */
+@layer base {
+  .bg-roxo,
+  [class*="bg-roxo/"] {
+    color: #f4f2f7;
+  }
+}
+
+/* Logo: versão de texto claro no escuro e de texto escuro no claro. */
+.so-claro {
+  display: none;
+}
+:root[data-tema="claro"] .so-escuro {
+  display: none;
+}
+:root[data-tema="claro"] .so-claro {
+  display: inline;
+}
+@media (prefers-color-scheme: light) {
+  :root[data-tema="auto"] .so-escuro {
+    display: none;
+  }
+  :root[data-tema="auto"] .so-claro {
+    display: inline;
+  }
 }
 
 @theme inline {
@@ -23,6 +102,15 @@
   --color-roxo: var(--cor-roxo);
   --color-roxo-claro: var(--cor-roxo-claro);
   --color-cinza: var(--cor-cinza);
+  --color-texto-2: var(--cor-texto-2);
+  --color-suave: var(--cor-suave);
+  --color-apagado: var(--cor-apagado);
+  --color-linha: var(--cor-linha);
+  --color-linha-forte: var(--cor-linha-forte);
+  --color-elevado: var(--cor-elevado);
+  --color-roxo-fundo: var(--cor-roxo-fundo);
+  --color-roxo-borda: var(--cor-roxo-borda);
+  --color-vidro: var(--cor-vidro);
   --color-erro: var(--cor-erro);
   --font-titulo: var(--font-montserrat);
   --font-corpo: var(--font-quicksand);

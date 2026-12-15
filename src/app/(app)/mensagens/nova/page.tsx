@@ -33,7 +33,7 @@ export default async function NovaConversa({ searchParams }: PageProps<"/mensage
 
       {grupos.map((g) => (
         <section key={g.titulo} className="mt-5">
-          <h2 className="text-sm font-semibold text-[#BDBDBD]">{g.titulo}</h2>
+          <h2 className="text-sm font-semibold text-suave">{g.titulo}</h2>
           <ul className="mt-1 flex flex-col divide-y divide-borda">
             {g.itens.map((p) => (
               <li key={p.id}>

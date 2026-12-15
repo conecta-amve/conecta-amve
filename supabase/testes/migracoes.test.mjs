@@ -655,7 +655,32 @@ await teste("confirmações: só quem organiza vê a lista, e cobrar avisa quem 
   assert.ok(doCoordGeral.some((l) => l.usuario_id === ids.emb));
   const [{ n: cobrados }] = await como(ids.admin, () => linhas("select public.cobrar_resposta($1) as n", [geral]), { manter: true });
   assert.ok(cobrados >= 1);
-  assert.equal((await meusAlertas(ids.pom, "reuniao", geral))[0].titulo, "Confirme sua presença: Encontro de todos");
+  assert.equal((await meusAlertas(ids.pom, "evento", geral))[0].titulo, "Confirme sua presença: Encontro de todos");
+});
+
+await teste("notificações: cada um escolhe o push por tipo, e evento novo também avisa", async () => {
+  const pushPendente = async (quem, tipo, ref) =>
+    (await db.query("select push_enviado_em from public.alertas where usuario_id = $1 and tipo = $2 and ref_id = $3", [quem, tipo, ref])).rows[0]
+      ?.push_enviado_em === null;
+
+  const cafe = await criarEvento(ids.coord, { tipo: "evento", titulo: "Café do grupo", alcance: "grupos", grupos: [ids.gaspar] });
+  const [a] = await meusAlertas(ids.emb, "evento", cafe);
+  assert.equal(a.titulo, "Novo evento: Café do grupo");
+  assert.equal(await pushPendente(ids.emb, "evento", cafe), true);
+
+  await como(ids.emb, () => db.query("select public.salvar_preferencias_notificacao(true, true, false, true)"), { manter: true });
+  const [pref] = await como(ids.emb, () => linhas("select evento, reuniao from public.preferencias_notificacao"));
+  assert.equal(pref.evento, false);
+  assert.equal(pref.reuniao, true);
+  assert.equal((await como(ids.coord, () => linhas("select * from public.preferencias_notificacao"))).length, 0);
+  await falha(() => como(ids.emb, () => db.query("update public.preferencias_notificacao set tarefa = false")), /permission denied/);
+
+  const outro = await criarEvento(ids.coord, { tipo: "evento", titulo: "Visita técnica", alcance: "grupos", grupos: [ids.gaspar] });
+  assert.equal((await meusAlertas(ids.emb, "evento", outro)).length, 1);
+  assert.equal(await pushPendente(ids.emb, "evento", outro), false);
+  const reuniao = await criarEvento(ids.coord, { tipo: "reuniao", titulo: "Reunião com push", alcance: "grupos", grupos: [ids.gaspar] });
+  assert.equal(await pushPendente(ids.emb, "reuniao", reuniao), true);
+  await como(ids.emb, () => db.query("select public.salvar_preferencias_notificacao(true, true, true, true)"), { manter: true });
 });
 
 console.log(`\n${total - falhas} de ${total} testes passaram.`);

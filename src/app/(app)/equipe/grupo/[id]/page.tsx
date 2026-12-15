@@ -49,9 +49,9 @@ export default async function EditarGrupoPagina({ params }: PageProps<"/equipe/g
         <ul className="mt-2 flex flex-col">
           {ordenados.map((m) => (
             <li key={m.usuario_id}>
-              <Link href={`/equipe/pessoa/${m.usuario_id}`} className="flex items-center gap-3 border-b border-[#2A2929] px-2 py-3">
+              <Link href={`/equipe/pessoa/${m.usuario_id}`} className="flex items-center gap-3 border-b border-linha px-2 py-3">
                 <span className="flex-1 font-medium">{m.perfis?.nome || "Sem nome"}</span>
-                <span className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${m.papel === "coordenador" ? "bg-roxo" : "bg-[#3A3939]"}`}>
+                <span className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${m.papel === "coordenador" ? "bg-roxo" : "bg-elevado"}`}>
                   {m.papel === "coordenador" ? "Coordenador" : "Embaixador"}
                 </span>
               </Link>

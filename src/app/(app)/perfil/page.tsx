@@ -56,7 +56,7 @@ export default async function Perfil() {
       <section aria-labelledby="meus-grupos" className="px-5">
         <h2
           id="meus-grupos"
-          className="flex min-h-[60px] items-center gap-4 border-b border-[#2A2929] px-2 font-corpo text-[17px] font-medium"
+          className="flex min-h-[60px] items-center gap-4 border-b border-linha px-2 font-corpo text-[17px] font-medium"
         >
           <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-roxo">
             <IconeEquipe />
@@ -72,18 +72,18 @@ export default async function Perfil() {
           {sessao.grupos.map((g) => (
             <li
               key={g.id}
-              className="flex min-h-[52px] items-center gap-2.5 border-b border-[#2A2929] bg-[#1E1A22] pr-2 pl-16 font-semibold"
+              className="flex min-h-[52px] items-center gap-2.5 border-b border-linha bg-roxo-fundo pr-2 pl-16 font-semibold"
             >
               <span className="flex-1">{g.nome}</span>
               <span
-                className={`rounded-full px-2.5 py-1 text-[11px] ${g.papel === "coordenador" ? "bg-roxo" : "bg-[#3A3939]"}`}
+                className={`rounded-full px-2.5 py-1 text-[11px] ${g.papel === "coordenador" ? "bg-roxo" : "bg-elevado"}`}
               >
                 {PAPEL[g.papel]}
               </span>
             </li>
           ))}
           {sessao.grupos.length ? null : (
-            <li className="border-b border-[#2A2929] py-4 pl-16 text-sm text-mutado">
+            <li className="border-b border-linha py-4 pl-16 text-sm text-mutado">
               Você ainda não está em nenhum grupo.
             </li>
           )}

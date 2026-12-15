@@ -1,7 +1,9 @@
 import type { Metadata, Viewport } from "next";
+import { cookies } from "next/headers";
 import { Montserrat, Quicksand } from "next/font/google";
 
 import { marca } from "@/config/marca";
+import { COOKIE_TEMA, lerTema } from "@/lib/tema";
 import "./globals.css";
 
 const montserrat = Montserrat({ variable: "--font-montserrat", subsets: ["latin"], weight: ["600", "700", "800"] });
@@ -15,15 +17,27 @@ export const metadata: Metadata = {
   formatDetection: { telephone: false },
 };
 
-export const viewport: Viewport = {
-  themeColor: marca.cores.fundo,
-  colorScheme: "dark",
-  viewportFit: "cover",
-};
+const FUNDO_CLARO = "#F5F3F8";
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export async function generateViewport(): Promise<Viewport> {
+  const tema = lerTema((await cookies()).get(COOKIE_TEMA)?.value);
+  const themeColor =
+    tema === "auto"
+      ? [
+          { media: "(prefers-color-scheme: light)", color: FUNDO_CLARO },
+          { media: "(prefers-color-scheme: dark)", color: marca.cores.fundo },
+        ]
+      : tema === "claro"
+        ? FUNDO_CLARO
+        : marca.cores.fundo;
+  return { themeColor, colorScheme: tema === "auto" ? "dark light" : tema === "claro" ? "light" : "dark", viewportFit: "cover" };
+}
+
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  // Tema escolhido em Configurações (por aparelho). As cores mudam só por variáveis CSS.
+  const tema = lerTema((await cookies()).get(COOKIE_TEMA)?.value);
   return (
-    <html lang="pt-BR" className={`${montserrat.variable} ${quicksand.variable} h-full antialiased`}>
+    <html lang="pt-BR" data-tema={tema} className={`${montserrat.variable} ${quicksand.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">{children}</body>
     </html>
   );

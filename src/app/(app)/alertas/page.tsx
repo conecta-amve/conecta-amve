@@ -8,11 +8,11 @@ import { AtivarPush } from "./ativar-push";
 
 export const metadata: Metadata = { title: "Alertas" };
 
-type Alerta = { id: string; tipo: "tarefa" | "mensagem" | "reuniao"; titulo: string; texto: string | null; criado_em: string; lido_em: string | null };
+type Alerta = { id: string; tipo: "tarefa" | "mensagem" | "reuniao" | "evento"; titulo: string; texto: string | null; criado_em: string; lido_em: string | null };
 
-const ICONE = { tarefa: IconeTarefa, mensagem: IconeMensagem, reuniao: IconeAgenda };
+const ICONE = { tarefa: IconeTarefa, mensagem: IconeMensagem, reuniao: IconeAgenda, evento: IconeAgenda };
 
-/** Avisos de tarefa nova, mensagem nova e reunião nova. Tocar abre e apaga a bolinha. */
+/** Avisos de tarefa, mensagem, reunião e evento novos. Tocar abre e apaga a bolinha. */
 export default async function Alertas() {
   const supabase = await criarClienteSupabase();
   const { data } = await supabase
@@ -48,7 +48,7 @@ export default async function Alertas() {
                 href={`/alertas/${a.id}`}
                 className={`flex items-start gap-3 rounded-2xl p-3.5 ring-1 ${a.lido_em ? "ring-borda" : "bg-superficie ring-roxo/60"}`}
               >
-                <span className="relative mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-full bg-[#2A2929]">
+                <span className="relative mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-full bg-linha">
                   <Icone className="size-5" />
                   {a.lido_em ? null : <span aria-label="novo" className="absolute -top-0.5 -right-0.5 size-3 rounded-full bg-[#F87D73] ring-2 ring-fundo" />}
                 </span>

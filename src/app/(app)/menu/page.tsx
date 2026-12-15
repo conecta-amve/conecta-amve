@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { BotaoSair } from "@/components/botao-sair";
 import {
   IconeAgenda,
+  IconeAjustes,
   IconeAlerta,
   IconeBiblioteca,
   IconeEquipe,
@@ -39,7 +40,11 @@ export default async function Menu() {
       detalhe: sessao.ehAdmin ? "Cadastros do programa" : "Cadastros do seu grupo",
     });
   }
-  opcoes.push({ rotulo: "Sobre o app", href: "/sobre", icone: <IconeInfo />, neutro: true });
+  opcoes.push(
+    { rotulo: "Notificações", href: "/notificacoes", icone: <IconeAlerta className="size-5" />, detalhe: "O que chega no celular" },
+    { rotulo: "Configurações", href: "/configuracoes", icone: <IconeAjustes />, detalhe: "Tema claro ou escuro" },
+    { rotulo: "Sobre o app", href: "/sobre", icone: <IconeInfo />, neutro: true },
+  );
 
   return (
     <>

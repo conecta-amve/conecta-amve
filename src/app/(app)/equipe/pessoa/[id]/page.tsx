@@ -55,9 +55,9 @@ export default async function EditarPessoaPagina({ params }: PageProps<"/equipe/
         <h2 className="px-2 font-corpo text-[17px] font-semibold">Grupos</h2>
         <ul className="mt-2 flex flex-col">
           {(vinculos ?? []).map((v) => (
-            <li key={v.grupo_id} className="flex items-center gap-3 border-b border-[#2A2929] px-2 py-3">
+            <li key={v.grupo_id} className="flex items-center gap-3 border-b border-linha px-2 py-3">
               <span className="flex-1 font-medium">{v.grupos?.nome}</span>
-              <span className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${v.papel === "coordenador" ? "bg-roxo" : "bg-[#3A3939]"}`}>
+              <span className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${v.papel === "coordenador" ? "bg-roxo" : "bg-elevado"}`}>
                 {v.papel === "coordenador" ? "Coordenador" : "Embaixador"}
               </span>
               <form action={tirarDoGrupo}>

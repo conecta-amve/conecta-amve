@@ -36,13 +36,13 @@ export function ImagemEvento({ usuario, atual }: { usuario: string; atual?: stri
 
   return (
     <div className="flex flex-col gap-2">
-      <span className="text-[13px] font-semibold text-[#BDBDBD]">Imagem (opcional, 16:9)</span>
+      <span className="text-[13px] font-semibold text-suave">Imagem (opcional, 16:9)</span>
       <button
         type="button"
         onClick={() => entrada.current?.click()}
         disabled={estado.enviando}
         style={previa ? { backgroundImage: `url(${previa})` } : undefined}
-        className="flex aspect-video w-full items-center justify-center rounded-[18px] border border-dashed border-[#4A4949] bg-superficie bg-cover bg-center text-sm font-semibold text-mutado disabled:opacity-60"
+        className="flex aspect-video w-full items-center justify-center rounded-[18px] border border-dashed border-linha-forte bg-superficie bg-cover bg-center text-sm font-semibold text-mutado disabled:opacity-60"
       >
         {estado.enviando ? "Enviando..." : previa ? <span className="rounded-full bg-black/60 px-3 py-1 text-texto">Trocar imagem</span> : "Escolher imagem"}
       </button>

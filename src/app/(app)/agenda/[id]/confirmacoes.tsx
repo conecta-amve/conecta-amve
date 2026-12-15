@@ -122,7 +122,7 @@ export function PainelConfirmacoes({
                     name="situacao"
                     value={s.valor}
                     aria-pressed={p.checkin === s.valor}
-                    className={`h-10 flex-1 rounded-xl border text-sm font-semibold ${p.checkin === s.valor ? "border-roxo-claro bg-roxo" : "border-[#4A4949]"}`}
+                    className={`h-10 flex-1 rounded-xl border text-sm font-semibold ${p.checkin === s.valor ? "border-roxo-claro bg-roxo" : "border-linha-forte"}`}
                   >
                     {s.rotulo}
                   </button>
@@ -143,7 +143,7 @@ function Aba({ href, ativa, children }: { href: string; ativa: boolean; children
       replace
       scroll={false}
       aria-current={ativa ? "page" : undefined}
-      className={`h-10 flex-1 rounded-full border text-center text-sm leading-10 font-semibold ${ativa ? "border-roxo bg-roxo" : "border-[#4A4949]"}`}
+      className={`h-10 flex-1 rounded-full border text-center text-sm leading-10 font-semibold ${ativa ? "border-roxo bg-roxo" : "border-linha-forte"}`}
     >
       {children}
     </Link>

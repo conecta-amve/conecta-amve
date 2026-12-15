@@ -72,7 +72,7 @@ export default async function EventoPagina({ params, searchParams }: PageProps<"
         {temConfirmacao(e) ? <BotoesPresenca evento={e.id} atual={e.minha_resposta} /> : null}
 
         {e.descricao ? (
-          <div className="mt-6 text-[16px] leading-relaxed break-words whitespace-pre-line text-[#E6E6E6]">
+          <div className="mt-6 text-[16px] leading-relaxed break-words whitespace-pre-line text-texto-2">
             <ComLinks texto={e.descricao} />
           </div>
         ) : null}

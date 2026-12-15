@@ -49,10 +49,10 @@ export default async function Equipe({ searchParams }: PageProps<"/equipe">) {
 
       {ehAdmin ? (
         <nav aria-label="Pessoas ou grupos" className="mt-4 flex gap-2">
-          <Link href="/equipe?aba=pessoa" aria-current={aba === "pessoa" ? "page" : undefined} className={`${ABA} ${aba === "pessoa" ? "border-roxo bg-roxo" : "border-[#4A4949]"}`}>
+          <Link href="/equipe?aba=pessoa" aria-current={aba === "pessoa" ? "page" : undefined} className={`${ABA} ${aba === "pessoa" ? "border-roxo bg-roxo" : "border-linha-forte"}`}>
             PESSOA
           </Link>
-          <Link href="/equipe?aba=grupo" aria-current={aba === "grupo" ? "page" : undefined} className={`${ABA} ${aba === "grupo" ? "border-roxo bg-roxo" : "border-[#4A4949]"}`}>
+          <Link href="/equipe?aba=grupo" aria-current={aba === "grupo" ? "page" : undefined} className={`${ABA} ${aba === "grupo" ? "border-roxo bg-roxo" : "border-linha-forte"}`}>
             GRUPO
           </Link>
         </nav>
@@ -83,7 +83,7 @@ export default async function Equipe({ searchParams }: PageProps<"/equipe">) {
                 !eu && (ehAdmin || (!p.eh_admin && vinculos.some((m) => m.papel === "embaixador" && coordeno.has(m.grupo_id))));
               const nome = p.nome || "Sem nome";
               return (
-                <li key={p.id} className={`border-b border-[#2A2929] px-2 py-3 ${p.ativo ? "" : "opacity-60"}`}>
+                <li key={p.id} className={`border-b border-linha px-2 py-3 ${p.ativo ? "" : "opacity-60"}`}>
                   <div className="flex items-center gap-3">
                     {ehAdmin ? (
                       <Link href={`/equipe/pessoa/${p.id}`} className="flex min-w-0 flex-1 items-center gap-2">
@@ -91,7 +91,7 @@ export default async function Equipe({ searchParams }: PageProps<"/equipe">) {
                           <span className="truncate font-medium">{nome}</span>
                           <span className="truncate text-xs text-mutado">{resumo || "Sem grupo"}</span>
                         </span>
-                        <IconeSeta className="size-4 shrink-0 text-[#8C8C8C]" />
+                        <IconeSeta className="size-4 shrink-0 text-apagado" />
                       </Link>
                     ) : (
                       <span className="flex min-w-0 flex-1 flex-col">
@@ -118,7 +118,7 @@ export default async function Equipe({ searchParams }: PageProps<"/equipe">) {
             {(grupos ?? []).map((g) => {
               const n = (membros ?? []).filter((m) => m.grupo_id === g.id).length;
               return (
-                <li key={g.id} className={`flex items-center gap-3 border-b border-[#2A2929] px-2 py-3 ${g.ativo ? "" : "opacity-60"}`}>
+                <li key={g.id} className={`flex items-center gap-3 border-b border-linha px-2 py-3 ${g.ativo ? "" : "opacity-60"}`}>
                   <Link href={`/equipe/grupo/${g.id}`} className="flex min-w-0 flex-1 items-center gap-2">
                     <span className="flex min-w-0 flex-col">
                       <span className="truncate font-medium">{g.nome}</span>
@@ -126,7 +126,7 @@ export default async function Equipe({ searchParams }: PageProps<"/equipe">) {
                         {[g.cidade, n === 1 ? "1 pessoa" : `${n} pessoas`].filter(Boolean).join(" · ")}
                       </span>
                     </span>
-                    <IconeSeta className="size-4 shrink-0 text-[#8C8C8C]" />
+                    <IconeSeta className="size-4 shrink-0 text-apagado" />
                   </Link>
                   <Interruptor acao={alternarAtivoGrupo} id={g.id} ativo={g.ativo} rotulo={g.nome} />
                 </li>

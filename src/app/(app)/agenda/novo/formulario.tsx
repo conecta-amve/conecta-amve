@@ -29,7 +29,7 @@ export type EventoEditavel = {
 
 const CAMPO =
   "block h-12 w-full min-w-0 appearance-none rounded-xl border border-borda bg-superficie px-3.5 text-base font-medium text-texto outline-none placeholder:text-mutado focus:border-roxo-claro";
-const ROTULO = "flex min-w-0 flex-col gap-2 text-[13px] font-semibold text-[#BDBDBD]";
+const ROTULO = "flex min-w-0 flex-col gap-2 text-[13px] font-semibold text-suave";
 
 const TIPOS: Record<Perfil, [string, string][]> = {
   embaixador: [["evento", "Evento"], ["lembrete", "Lembrete"]],
@@ -64,7 +64,7 @@ function Chip({ nome, valor, marcado, onChange, children, tipo = "radio" }: {
 }) {
   return (
     <label
-      className={`flex h-10 cursor-pointer items-center rounded-full border px-4 text-sm font-semibold has-focus-visible:outline-2 has-focus-visible:outline-roxo-claro ${marcado ? "border-roxo-claro bg-roxo" : "border-[#4A4949]"}`}
+      className={`flex h-10 cursor-pointer items-center rounded-full border px-4 text-sm font-semibold has-focus-visible:outline-2 has-focus-visible:outline-roxo-claro ${marcado ? "border-roxo-claro bg-roxo" : "border-linha-forte"}`}
     >
       <input type={tipo} name={nome} value={valor} checked={marcado} onChange={onChange} className="sr-only" />
       {children}
@@ -116,12 +116,12 @@ export function FormularioNovo({
           ×
         </Link>
         <h1 className="flex-1 text-xl font-bold">{evento ? "Editar compromisso" : "Novo compromisso"}</h1>
-        <span className="rounded-full bg-[#2A2929] px-2.5 py-1 text-[11px] font-semibold text-[#D0C3DA]">{NOME_PERFIL[perfil]}</span>
+        <span className="rounded-full bg-linha px-2.5 py-1 text-[11px] font-semibold text-suave">{NOME_PERFIL[perfil]}</span>
       </div>
 
       <div className="flex flex-col gap-5 px-5 pt-5">
         <fieldset className="flex flex-col gap-2">
-          <legend className="mb-2 text-[13px] font-semibold text-[#BDBDBD]">Tipo</legend>
+          <legend className="mb-2 text-[13px] font-semibold text-suave">Tipo</legend>
           <div className="flex gap-2">
             {tipos.map(([valor, rotulo]) => (
               <Chip key={valor} nome="tipo" valor={valor} marcado={tipo === valor} onChange={() => escolherTipo(valor)}>
@@ -132,7 +132,7 @@ export function FormularioNovo({
         </fieldset>
 
         <fieldset className="flex flex-col gap-2">
-          <legend className="mb-2 text-[13px] font-semibold text-[#BDBDBD]">Categoria</legend>
+          <legend className="mb-2 text-[13px] font-semibold text-suave">Categoria</legend>
           <div className="flex flex-wrap gap-2">
             {CATEGORIAS.map(({ valor, rotulo }) => (
               <Chip
@@ -177,9 +177,9 @@ export function FormularioNovo({
           <input name="link" defaultValue={evento?.link} type="url" inputMode="url" maxLength={500} placeholder="https://" className={CAMPO} />
         </label>
 
-        <fieldset className="flex flex-col gap-2 rounded-2xl border border-[#3B2B4A] bg-[#1E1A22] p-4">
+        <fieldset className="flex flex-col gap-2 rounded-2xl border border-roxo-borda bg-roxo-fundo p-4">
           <legend className="sr-only">Para quem</legend>
-          <span className="text-[13px] font-semibold text-[#E9D6F7]">Para quem</span>
+          <span className="text-[13px] font-semibold text-roxo-claro">Para quem</span>
           {evento ? (
             <span className="text-[15px]">{evento.paraQuem}. Para mudar o público, apague e crie de novo.</span>
           ) : perfil === "embaixador" ? (
@@ -196,7 +196,7 @@ export function FormularioNovo({
                   </Chip>
                 ))}
               </div>
-              <span className="text-[13px] text-[#BDBDBD]">{ajuda}</span>
+              <span className="text-[13px] text-suave">{ajuda}</span>
             </>
           )}
 
@@ -253,7 +253,7 @@ export function FormularioNovo({
                   <input key={id} type="hidden" name="pessoas" value={id} />
                 ))}
               {escolhidasPessoas.length ? (
-                <span className="text-[13px] text-[#BDBDBD]">
+                <span className="text-[13px] text-suave">
                   {escolhidasPessoas.length === 1 ? "1 pessoa escolhida" : `${escolhidasPessoas.length} pessoas escolhidas`}
                 </span>
               ) : null}
