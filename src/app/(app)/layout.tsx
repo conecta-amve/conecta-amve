@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { Avatar } from "@/components/avatar";
-import { Logo } from "@/components/logo";
+import { LogoInicio } from "@/components/logo-inicio";
 import { MenuInferior } from "@/components/menu-inferior";
 import { BotaoMensagens, NaoLidos } from "@/components/nao-lidos";
 import { carregarSessao } from "@/lib/sessao";
@@ -44,9 +44,7 @@ export default async function LayoutApp({ children }: LayoutProps<"/">) {
       */}
       <div className="mx-auto flex h-dvh w-full max-w-md flex-col overflow-hidden">
         <header className="z-20 flex h-[calc(74px+env(safe-area-inset-top))] shrink-0 items-center justify-between border-b border-borda bg-fundo/95 px-5 pt-[env(safe-area-inset-top)] backdrop-blur-md">
-          <Link href="/inicio" aria-label="Conecta AMVE, início">
-            <Logo altura={38} />
-          </Link>
+          <LogoInicio />
           <div className="flex items-center gap-3">
             <BotaoMensagens />
             <Link
