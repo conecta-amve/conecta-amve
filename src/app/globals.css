@@ -191,3 +191,53 @@ body {
   -webkit-hyphens: auto;
   overflow-wrap: break-word;
 }
+
+/* Animação de abertura (src/components/abertura.tsx). */
+.abertura-traco {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: abertura-traco 0.45s cubic-bezier(0.2, 0.8, 0.2, 1.2) forwards;
+}
+.abertura-t1 {
+  animation-delay: 0.15s;
+}
+.abertura-t2 {
+  animation-delay: 0.4s;
+}
+.abertura-t3 {
+  animation-delay: 0.65s;
+}
+.abertura-arco-mascara {
+  animation: abertura-arco 0.8s cubic-bezier(0.6, 0, 0.2, 1) 0.95s forwards;
+}
+.abertura-texto {
+  opacity: 0;
+  animation: abertura-texto 0.6s ease-out 1.75s forwards;
+}
+@keyframes abertura-traco {
+  from {
+    opacity: 0;
+    transform: scale(0.3) translateY(-30px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes abertura-arco {
+  to {
+    width: 680px;
+  }
+}
+@keyframes abertura-texto {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+    letter-spacing: 0.2em;
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
