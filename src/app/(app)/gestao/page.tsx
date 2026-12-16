@@ -76,6 +76,12 @@ export default async function Gestao() {
             icone: <IconeConquista />,
           },
           {
+            href: "/gestao/sobre",
+            rotulo: "Sobre o app",
+            detalhe: "Texto da tela Sobre, com formatação",
+            icone: <IconeNoticia />,
+          },
+          {
             href: "/gestao/sugestoes",
             rotulo: "Sugestões",
             detalhe: novas ? `${novas} ${novas === 1 ? "nova" : "novas"} para ler` : "Ideias de melhoria do app",
