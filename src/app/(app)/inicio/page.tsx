@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { AvisosApp } from "./avisos";
 import { CartaoEvento } from "@/components/cartao-evento";
 import { CartaoNoticia } from "@/components/cartao-noticia";
 import { varCor, type CorTipo } from "@/lib/cores";
@@ -117,6 +118,8 @@ export default async function Inicio() {
             Olá, {primeiroNome}. {frase}
           </h1>
         </section>
+
+        <AvisosApp />
 
         <section aria-label="Próximo evento" className="px-5 pt-[18px]">
           {proximo ? (

@@ -30,6 +30,18 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   const tema = lerTema((await cookies()).get(COOKIE_TEMA)?.value);
   return (
     <html lang="pt-BR" data-tema={tema} className={`${montserrat.variable} ${quicksand.variable} h-full antialiased`}>
+      <head>
+        {/*
+          O Chrome avisa uma única vez, logo no carregamento, que o app pode ser instalado.
+          Guardamos o evento para o aviso "Instalar o app" do Início usar depois.
+        */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__instalarApp=e;window.dispatchEvent(new Event('instalar-app'))});",
+          }}
+        />
+      </head>
       <body className="flex min-h-full flex-col">{children}</body>
     </html>
   );
