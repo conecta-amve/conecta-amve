@@ -44,7 +44,10 @@ export function MenuLateral({ veEquipe }: { veEquipe: boolean }) {
     { href: "/metas", rotulo: "Metas 2027", icone: <IconeConquista /> },
   ];
   if (veEquipe) outros.push({ href: "/gestao", rotulo: "Gestão", icone: <IconeEquipe /> });
-  outros.push({ href: "/menu", rotulo: "Mais opções", icone: <IconeMenu className="size-5" /> });
+  outros.push(
+    { href: "/sugestoes", rotulo: "Enviar sugestão", icone: <IconeMensagem className="size-5" /> },
+    { href: "/menu", rotulo: "Mais opções", icone: <IconeMenu className="size-5" /> },
+  );
 
   const linha = ({ href, rotulo, icone, ponto }: Item) => {
     const ativa = caminho === href || caminho.startsWith(`${href}/`);
