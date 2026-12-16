@@ -127,16 +127,24 @@ export default async function EditarMetas({ searchParams }: PageProps<"/gestao/m
               <p className="text-[11px] text-mutado">
                 Alvo vazio usa o padrão.{m.indicador === "manual" ? " Lance aqui o realizado de cada grupo." : " O realizado o app conta sozinho."}
               </p>
-              <div className="mt-2 grid grid-cols-[minmax(0,1fr)_72px_72px] items-center gap-x-2 gap-y-1.5 text-xs">
-                <span />
-                <span className="text-mutado">Alvo</span>
-                <span className="text-mutado">{m.indicador === "manual" ? "Realizado" : ""}</span>
+              {/* Uma linha por grupo: nome à esquerda, Alvo (e Realizado, nas manuais) à direita, sempre alinhados. */}
+              <div className="mt-2 flex flex-col gap-1.5 text-xs">
+                <div className={`grid items-center gap-x-2 ${m.indicador === "manual" ? "grid-cols-[minmax(0,1fr)_80px_80px]" : "grid-cols-[minmax(0,1fr)_80px]"}`}>
+                  <span />
+                  <span className="text-mutado">Alvo</span>
+                  {m.indicador === "manual" ? <span className="text-mutado">Realizado</span> : null}
+                </div>
                 {(grupos ?? []).map((g) => {
                   const v = valores.get(`${m.id}:${g.id}`);
                   return (
-                    <div key={g.id} className="contents">
+                    <div
+                      key={g.id}
+                      className={`grid items-center gap-x-2 ${m.indicador === "manual" ? "grid-cols-[minmax(0,1fr)_80px_80px]" : "grid-cols-[minmax(0,1fr)_80px]"}`}
+                    >
                       <input type="hidden" name="grupo" value={g.id} />
-                      <span className="truncate">{g.nome}</span>
+                      <span className="truncate" title={g.nome}>
+                        {g.nome}
+                      </span>
                       <input
                         name={`alvo-${g.id}`}
                         inputMode="decimal"
