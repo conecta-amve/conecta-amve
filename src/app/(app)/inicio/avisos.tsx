@@ -108,7 +108,7 @@ export function AvisosApp() {
           {instalar === "botao" ? (
             <>
               <p>Abre direto da tela inicial, em tela cheia, como um aplicativo.</p>
-              <button type="button" onClick={instalarAgora} className="mt-3 h-10 rounded-xl bg-roxo px-4 text-sm font-semibold text-white">
+              <button type="button" onClick={instalarAgora} className="mt-3 h-10 rounded-xl bg-[#0a0a0a] px-4 text-sm font-semibold text-[#A2C43A]">
                 Instalar o app
               </button>
             </>
@@ -116,21 +116,21 @@ export function AvisosApp() {
             <ol className="list-decimal space-y-1 pl-4">
               <li>Abra este endereço no Safari.</li>
               <li>
-                Toque em <strong className="text-texto">Compartilhar</strong> (o quadrado com a seta para cima).
+                Toque em <strong>Compartilhar</strong> (o quadrado com a seta para cima).
               </li>
               <li>
-                Escolha <strong className="text-texto">Adicionar à Tela de Início</strong> e toque em Adicionar.
+                Escolha <strong>Adicionar à Tela de Início</strong> e toque em Adicionar.
               </li>
             </ol>
           ) : (
             <ol className="list-decimal space-y-1 pl-4">
               <li>Abra este endereço no Chrome.</li>
               <li>
-                Toque no menu <strong className="text-texto">⋮</strong> no canto de cima.
+                Toque no menu <strong>⋮</strong> no canto de cima.
               </li>
               <li>
-                Escolha <strong className="text-texto">Instalar app</strong> ou{" "}
-                <strong className="text-texto">Adicionar à tela inicial</strong>.
+                Escolha <strong>Instalar app</strong> ou{" "}
+                <strong>Adicionar à tela inicial</strong>.
               </li>
             </ol>
           )}
@@ -150,7 +150,7 @@ export function AvisosApp() {
             type="button"
             onClick={ativarPush}
             disabled={ocupado}
-            className="mt-3 h-10 rounded-xl bg-roxo px-4 text-sm font-semibold text-white disabled:opacity-60"
+            className="mt-3 h-10 rounded-xl bg-[#0a0a0a] px-4 text-sm font-semibold text-[#A2C43A] disabled:opacity-60"
           >
             {ocupado ? "Ativando..." : "Ativar notificações"}
           </button>
@@ -162,14 +162,14 @@ export function AvisosApp() {
 
 function Aviso({ titulo, onFechar, children }: { titulo: string; onFechar: () => void; children: React.ReactNode }) {
   return (
-    <section className="relative rounded-[14px] border border-borda border-l-4 border-l-roxo-claro bg-superficie p-4 pr-11 text-sm text-mutado">
-      <h2 className="mb-1.5 font-titulo text-sm font-semibold text-texto">{titulo}</h2>
+    <section className="relative rounded-[14px] bg-[#A2C43A] p-4 pr-11 text-sm text-[#0a0a0a] shadow-[0_8px_28px_rgba(162,196,58,0.35)]">
+      <h2 className="mb-1.5 font-titulo text-[15px] font-semibold">{titulo}</h2>
       {children}
       <button
         type="button"
         onClick={onFechar}
         aria-label="Agora não"
-        className="absolute top-2 right-2 flex size-9 items-center justify-center text-xl text-mutado"
+        className="absolute top-2 right-2 flex size-9 items-center justify-center text-xl text-[#0a0a0a]/70"
       >
         ×
       </button>
