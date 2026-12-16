@@ -5,7 +5,7 @@ const CHAVE = "abertura-vista";
  * (sessionStorage) ou o aparelho pede menos movimento, esconde na hora; se não, some sozinha
  * ao fim. Assim o conteúdo nunca pisca antes da abertura.
  */
-const SCRIPT = `(function(){var e=document.getElementById('abertura');if(!e)return;try{if(sessionStorage.getItem('${CHAVE}')||matchMedia('(prefers-reduced-motion: reduce)').matches){e.style.display='none';return}sessionStorage.setItem('${CHAVE}','1')}catch(x){}var f=function(){e.style.opacity='0';setTimeout(function(){e.style.display='none'},500)};e.addEventListener('click',f);setTimeout(f,3400)})();`;
+const SCRIPT = `(function(){var e=document.getElementById('abertura');if(!e)return;try{if(sessionStorage.getItem('${CHAVE}')||matchMedia('(prefers-reduced-motion: reduce)').matches){e.style.display='none';return}sessionStorage.setItem('${CHAVE}','1')}catch(x){}var f=function(){e.style.opacity='0';setTimeout(function(){e.style.display='none'},500)};e.addEventListener('click',f);setTimeout(f,2600)})();`;
 
 /**
  * Animação de abertura: fundo roxo escuro e o logo no tamanho final. O "n" se desenha num traço
