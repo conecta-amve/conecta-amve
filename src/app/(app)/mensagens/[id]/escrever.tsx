@@ -14,7 +14,7 @@ export function Escrever({ conversa }: { conversa: string }) {
         form.current?.reset();
         await enviarMensagem(dados);
       }}
-      className="fixed inset-x-0 bottom-[calc(5.25rem+var(--base-barra))] z-10 mx-auto flex w-full max-w-md items-end gap-2 bg-fundo/95 px-4 py-2 backdrop-blur-md"
+      className="fixed inset-x-0 bottom-[calc(5.25rem+var(--base-barra))] z-10 mx-auto flex w-full max-w-[var(--largura-app)] items-end lg:left-64 lg:bottom-0 lg:pb-4 gap-2 bg-fundo/95 px-4 py-2 backdrop-blur-md"
     >
       <input type="hidden" name="conversa" value={conversa} />
       <textarea

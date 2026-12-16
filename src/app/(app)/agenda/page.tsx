@@ -37,16 +37,30 @@ export default async function Agenda({ searchParams }: PageProps<"/agenda">) {
   const mes = typeof parametros.mes === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(parametros.mes) ? parametros.mes : mesAtual;
   const link = (mudar: Record<string, string | undefined>) => {
     const p = new URLSearchParams();
-    const atual = { filtro, grupo: filtro === "grupo" ? grupo : undefined, cat: categoria, fmt: formato, mes: mes === mesAtual ? undefined : mes, ...mudar };
+    const atual = {
+      filtro,
+      grupo: filtro === "grupo" ? grupo : undefined,
+      cat: categoria,
+      fmt: formato,
+      mes: mes === mesAtual ? undefined : mes,
+      ...mudar,
+    };
     for (const [k, v] of Object.entries(atual)) if (v) p.set(k, v);
     return `/agenda?${p.toString()}`;
   };
 
-  let consulta = supabase.from("agenda").select(CAMPOS_AGENDA).gte("inicio", inicioDoMes(mes)).lt("inicio", inicioDoMes(somarMes(mes, 1))).order("inicio").limit(200);
+  let consulta = supabase
+    .from("agenda")
+    .select(CAMPOS_AGENDA)
+    .gte("inicio", inicioDoMes(mes))
+    .lt("inicio", inicioDoMes(somarMes(mes, 1)))
+    .order("inicio")
+    .limit(200);
   if (categoria) consulta = consulta.contains("categorias", [categoria]);
   if (formato) consulta = consulta.eq("formato_id", formato);
   if (filtro === "minha") consulta = consulta.eq("na_minha", true);
-  if (filtro === "grupo") consulta = grupo ? consulta.contains("grupos", [grupo]) : consulta.eq("id", "00000000-0000-0000-0000-000000000000");
+  if (filtro === "grupo")
+    consulta = grupo ? consulta.contains("grupos", [grupo]) : consulta.eq("id", "00000000-0000-0000-0000-000000000000");
   const { data } = await consulta.returns<ItemAgenda[]>();
   const eventos = data ?? [];
   const passou = (e: ItemAgenda) => e.inicio < inicioDeHoje();
@@ -135,72 +149,92 @@ export default async function Agenda({ searchParams }: PageProps<"/agenda">) {
         ))}
       </ul>
 
-      <section aria-label={`Calendário de ${nomeMes}`} className="mt-[18px] rounded-[14px] border border-borda bg-superficie px-3 pt-3.5 pb-3">
-        <div className="mb-2.5 flex items-center justify-between px-1">
-          <Link href={link({ mes: somarMes(mes, -1) })} aria-label="Mês anterior" className="flex size-9 items-center justify-center rounded-full border border-borda">
-            ‹
-          </Link>
-          <span className="font-titulo text-sm font-semibold">
-            {nomeMes}
-            {ano !== Number(mesAtual.slice(0, 4)) ? ` ${ano}` : ""}
-          </span>
-          <Link href={link({ mes: somarMes(mes, 1) })} aria-label="Próximo mês" className="flex size-9 items-center justify-center rounded-full border border-borda">
-            ›
-          </Link>
-        </div>
-        <div aria-hidden="true" className="mb-1 grid grid-cols-7 gap-1 text-center text-[10px] font-medium text-mutado">
-          {SEMANA.map((d, i) => (
-            <span key={i}>{d}</span>
-          ))}
-        </div>
-        <div className="grid grid-cols-7 gap-1">
-          {Array.from({ length: vazios }, (_, i) => (
-            <span key={`v${i}`} className="h-[34px]" />
-          ))}
-          {Array.from({ length: diasNoMes }, (_, i) => {
-            const n = i + 1;
-            const dia = `${mes}-${String(n).padStart(2, "0")}`;
-            const cor = corDoDia.get(dia);
-            const classe = `flex h-[34px] items-center justify-center rounded-full font-titulo text-xs ${dia === hoje ? "ring-[1.5px] ring-texto ring-inset" : ""}`;
-            return cor ? (
-              <a key={dia} href={`#dia-${dia}`} className={`${classe} font-semibold text-sobre-cor`} style={{ background: cor }}>
-                {n}
-              </a>
-            ) : (
-              <span key={dia} className={`${classe} font-medium ${dia === hoje ? "text-texto" : "text-apagado"}`}>
-                {n}
-              </span>
-            );
-          })}
-        </div>
-      </section>
-
-      <section aria-labelledby="lista" className="pt-6">
-        <h2 id="lista" className="rotulo mb-3 text-eco">
-          {eventos.length} {eventos.length === 1 ? "compromisso" : "compromissos"} em {nomeMes.toLowerCase()}
-        </h2>
-        {eventos.length === 0 ? (
-          <p className="text-sm text-mutado">{filtro === "grupo" && !grupo ? "Você ainda não está em nenhum grupo." : "Nada agendado neste mês."}</p>
-        ) : (
-          <ul className="flex flex-col gap-2.5">
-            {eventos.map((e) => {
-              return (
-                <li key={e.id} id={ancoras.has(e.id) ? `dia-${chaveDia(e.inicio)}` : undefined} className={`scroll-mt-4 ${passou(e) ? "opacity-60" : ""}`}>
-                  <CartaoEvento evento={e} confirmar={!passou(e)} />
-                </li>
+      {/* Computador: calendário fixo à esquerda e lista à direita. */}
+      <div className="lg:grid lg:grid-cols-[20rem_minmax(0,1fr)] lg:items-start lg:gap-8">
+        <section
+          aria-label={`Calendário de ${nomeMes}`}
+          className="mt-[18px] rounded-[14px] lg:sticky lg:top-4 border border-borda bg-superficie px-3 pt-3.5 pb-3"
+        >
+          <div className="mb-2.5 flex items-center justify-between px-1">
+            <Link
+              href={link({ mes: somarMes(mes, -1) })}
+              aria-label="Mês anterior"
+              className="flex size-9 items-center justify-center rounded-full border border-borda"
+            >
+              ‹
+            </Link>
+            <span className="font-titulo text-sm font-semibold">
+              {nomeMes}
+              {ano !== Number(mesAtual.slice(0, 4)) ? ` ${ano}` : ""}
+            </span>
+            <Link
+              href={link({ mes: somarMes(mes, 1) })}
+              aria-label="Próximo mês"
+              className="flex size-9 items-center justify-center rounded-full border border-borda"
+            >
+              ›
+            </Link>
+          </div>
+          <div aria-hidden="true" className="mb-1 grid grid-cols-7 gap-1 text-center text-[10px] font-medium text-mutado">
+            {SEMANA.map((d, i) => (
+              <span key={i}>{d}</span>
+            ))}
+          </div>
+          <div className="grid grid-cols-7 gap-1">
+            {Array.from({ length: vazios }, (_, i) => (
+              <span key={`v${i}`} className="h-[34px]" />
+            ))}
+            {Array.from({ length: diasNoMes }, (_, i) => {
+              const n = i + 1;
+              const dia = `${mes}-${String(n).padStart(2, "0")}`;
+              const cor = corDoDia.get(dia);
+              const classe = `flex h-[34px] items-center justify-center rounded-full font-titulo text-xs ${dia === hoje ? "ring-[1.5px] ring-texto ring-inset" : ""}`;
+              return cor ? (
+                <a key={dia} href={`#dia-${dia}`} className={`${classe} font-semibold text-sobre-cor`} style={{ background: cor }}>
+                  {n}
+                </a>
+              ) : (
+                <span key={dia} className={`${classe} font-medium ${dia === hoje ? "text-texto" : "text-apagado"}`}>
+                  {n}
+                </span>
               );
             })}
-          </ul>
-        )}
-        <Link href={link({ mes: somarMes(mes, 1) })} className="mt-4 block text-right text-xs text-mutado">
-          Ver {nomeDoMes(somarMes(mes, 1)).toLowerCase()} ›
-        </Link>
-      </section>
+          </div>
+        </section>
+
+        <section aria-labelledby="lista" className="pt-6 lg:pt-[18px]">
+          <h2 id="lista" className="rotulo mb-3 text-eco">
+            {eventos.length} {eventos.length === 1 ? "compromisso" : "compromissos"} em {nomeMes.toLowerCase()}
+          </h2>
+          {eventos.length === 0 ? (
+            <p className="text-sm text-mutado">
+              {filtro === "grupo" && !grupo ? "Você ainda não está em nenhum grupo." : "Nada agendado neste mês."}
+            </p>
+          ) : (
+            <ul className="flex flex-col gap-2.5 md:grid md:grid-cols-2 md:items-start lg:flex lg:items-stretch">
+              {eventos.map((e) => {
+                return (
+                  <li
+                    key={e.id}
+                    id={ancoras.has(e.id) ? `dia-${chaveDia(e.inicio)}` : undefined}
+                    className={`scroll-mt-4 ${passou(e) ? "opacity-60" : ""}`}
+                  >
+                    <CartaoEvento evento={e} confirmar={!passou(e)} />
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+          <Link href={link({ mes: somarMes(mes, 1) })} className="mt-4 block text-right text-xs text-mutado">
+            Ver {nomeDoMes(somarMes(mes, 1)).toLowerCase()} ›
+          </Link>
+        </section>
+      </div>
 
       <Link
         href="/agenda/novo"
         aria-label="Novo compromisso"
-        className="fixed right-[max(1.25rem,calc(50%-14rem+1.25rem))] bottom-[calc(6.25rem+var(--base-barra))] z-10 flex size-14 items-center justify-center rounded-full bg-roxo font-titulo text-[22px] leading-none font-medium shadow-[0_8px_24px_rgba(102,0,144,0.45)]"
+        className="botao-flutuante z-10 flex size-14 items-center justify-center rounded-full bg-roxo font-titulo text-[22px] leading-none font-medium shadow-[0_8px_24px_rgba(102,0,144,0.45)]"
       >
         +
       </Link>

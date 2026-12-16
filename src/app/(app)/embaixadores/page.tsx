@@ -42,9 +42,9 @@ export default async function Embaixadores({ searchParams }: PageProps<"/embaixa
       </form>
       <p className="mt-3 text-xs text-mutado">{pessoas.length === 1 ? "1 pessoa" : `${pessoas.length} pessoas`}</p>
 
-      <ul className="mt-1 flex flex-col divide-y divide-borda">
+      <ul className="mt-1 flex flex-col divide-y divide-borda md:grid md:grid-cols-2 md:gap-x-8 md:divide-y-0">
         {pessoas.map((p) => (
-          <li key={p.id}>
+          <li key={p.id} className="md:border-b md:border-borda">
             <Link href={`/embaixadores/${p.id}`} className="flex items-center gap-3 py-3">
               <Avatar nome={p.nome} foto={p.foto_url} tamanho="p" />
               <div className="min-w-0 flex-1">
@@ -62,7 +62,7 @@ export default async function Embaixadores({ searchParams }: PageProps<"/embaixa
             </Link>
           </li>
         ))}
-        {pessoas.length ? null : <li className="mt-6 text-center text-sm text-mutado">{busca ? "Ninguém encontrado." : "Nenhum embaixador ainda."}</li>}
+        {pessoas.length ? null : <li className="mt-6 text-center text-sm text-mutado md:col-span-2 md:border-0">{busca ? "Ninguém encontrado." : "Nenhum embaixador ainda."}</li>}
       </ul>
     </div>
   );

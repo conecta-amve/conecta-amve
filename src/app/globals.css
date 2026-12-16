@@ -119,6 +119,32 @@ body {
    faixa de gestos (o vidro pode encostar nela), sem o vão alto da área segura inteira. */
 :root {
   --base-barra: max(0.5rem, calc(env(safe-area-inset-bottom) - 1.25rem));
+  /* Largura útil do app: celular, tablet (md) e computador (lg). */
+  --largura-app: 28rem;
+}
+@media (width >= 48rem) {
+  :root {
+    --largura-app: 42rem;
+  }
+}
+@media (width >= 64rem) {
+  :root {
+    --largura-app: 60rem;
+  }
+}
+
+/* Botão + flutuante (Agenda, Reuniões): alinhado à borda direita do conteúdo, acima do menu. */
+.botao-flutuante {
+  position: fixed;
+  right: max(1.25rem, calc((100vw - var(--largura-app)) / 2 + 1.25rem));
+  bottom: calc(6.25rem + var(--base-barra));
+}
+@media (width >= 64rem) {
+  /* No computador não há menu flutuante e há o menu lateral de 16rem à esquerda. */
+  .botao-flutuante {
+    right: max(1.5rem, calc((100vw - 16rem - var(--largura-app)) / 2 + 1.25rem));
+    bottom: 2rem;
+  }
 }
 
 /* No iPhone, campos de data e hora têm largura mínima própria e empurravam a tela para o lado. */

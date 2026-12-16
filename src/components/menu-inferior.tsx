@@ -23,7 +23,7 @@ export function MenuInferior() {
   return (
     <nav
       aria-label="Navegação principal"
-      className="fixed inset-x-0 bottom-0 z-20 mx-auto w-full max-w-md px-5 pb-[var(--base-barra)]"
+      className="fixed inset-x-0 bottom-0 z-20 mx-auto w-full max-w-md px-5 pb-[var(--base-barra)] lg:hidden"
     >
       <ul className="flex h-16 items-center justify-around rounded-[24px] border border-white/15 bg-vidro px-1.5 shadow-[0_10px_30px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.18)] backdrop-blur-2xl backdrop-saturate-150">
         {ABAS.map(({ href, rotulo, Icone }) => {

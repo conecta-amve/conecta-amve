@@ -46,7 +46,7 @@ export default async function Programa() {
           <h2 id="papeis" className="text-lg font-semibold">
             Cada um com o seu papel.
           </h2>
-          <div className="mt-3 flex flex-col gap-3">
+          <div className="mt-3 flex flex-col gap-3 md:grid md:grid-cols-2 md:items-start">
             {[
               { titulo: "Nas cidades", tag: "Com apoio dos embaixadores", sub: "O que precisamos de você.", lista: cidades, cor: corDoItem(4) },
               { titulo: "Do Programa", tag: "Coordenação do Programa", sub: "O que a Coordenação entrega.", lista: programa, cor: corDoItem(0) },
@@ -81,7 +81,7 @@ export default async function Programa() {
           <h2 id="objetivos" className="text-lg font-semibold">
             O que 2027 precisa entregar.
           </h2>
-          <ol className="mt-3 flex flex-col gap-2.5">
+          <ol className="mt-3 flex flex-col gap-2.5 md:grid md:grid-cols-2 md:items-start">
             {objetivos.map((o, i) => (
               <li key={o.id} className="flex gap-3.5 rounded-[14px] border border-l-4 border-borda bg-superficie p-4" style={{ borderLeftColor: corDoItem(i) }}>
                 <span className="font-titulo text-2xl leading-none font-semibold" style={{ color: corDoItem(i) }}>
@@ -100,7 +100,7 @@ export default async function Programa() {
           <h2 id="prioridades" className="text-lg font-semibold">
             Onde pôr a energia.
           </h2>
-          <div className="mt-3 flex flex-col gap-3">
+          <div className="mt-3 flex flex-col gap-3 md:grid md:grid-cols-2 md:items-start">
             {prioridades.map((p, i) => {
               const [descricao, ...lista] = linhas(p.detalhe);
               const cor = corDoItem(i + 1);
@@ -136,7 +136,7 @@ export default async function Programa() {
             {frentes.length} {frentes.length === 1 ? "frente" : "frentes"} para cumprir os objetivos.
           </h2>
           <p className="text-xs text-mutado">O ponto de interrogação marca uma decisão ainda em aberto.</p>
-          <div className="mt-3 flex flex-col gap-3">
+          <div className="mt-3 flex flex-col gap-3 md:grid md:grid-cols-2 md:items-start">
             {frentes.map((f, i) => {
               const cor = corDoItem(i);
               return (
