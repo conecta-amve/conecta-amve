@@ -69,7 +69,7 @@ export default async function Tarefas({ searchParams }: PageProps<"/tarefas">) {
         </nav>
       ) : null}
 
-      <ul className="mt-4 flex flex-col gap-3">
+      <ul className="mt-4 flex flex-col gap-3 md:grid md:grid-cols-2 md:items-start">
         {lista.map((t) => {
           const eu = minha(t);
           const feitas = t.tarefas_responsaveis.filter((r) => r.concluida_em).length;

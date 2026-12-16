@@ -24,11 +24,11 @@ export default async function Noticias() {
           </Link>
         ) : null}
       </div>
-      <div className="mt-5 flex flex-col gap-4">
+      <div className="mt-5 grid gap-4 md:grid-cols-2 md:items-start">
         {(data ?? []).map((n) => (
           <CartaoNoticia key={n.id} noticia={n} />
         ))}
-        {data?.length ? null : <p className="mt-6 text-center text-sm text-mutado">Nenhuma notícia por enquanto.</p>}
+        {data?.length ? null : <p className="mt-6 text-center text-sm text-mutado md:col-span-2">Nenhuma notícia por enquanto.</p>}
       </div>
     </div>
   );

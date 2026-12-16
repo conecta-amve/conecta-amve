@@ -68,7 +68,7 @@ export default async function Metas({ searchParams }: PageProps<"/metas">) {
 
       {!metas?.length ? <p className="mt-6 text-sm text-mutado">Nenhuma meta cadastrada ainda.</p> : null}
 
-      <div className="mt-4 flex flex-col gap-3">
+      <div className="mt-4 flex flex-col gap-3 md:grid md:grid-cols-2 md:items-start">
         {(metas ?? []).map((m, i) => {
           const daMeta = linhas.filter((l) => l.meta_id === m.id);
           const info = infoIndicador(m.indicador);

@@ -8,7 +8,7 @@ export type Opcao = { rotulo: string; href: string; icone: ReactNode; detalhe?: 
 /** Lista de opções do Perfil e do Menu, no estilo do canvas. */
 export function ListaOpcoes({ opcoes, rotulo }: { opcoes: Opcao[]; rotulo: string }) {
   return (
-    <nav aria-label={rotulo} className="flex flex-col px-5 pt-2">
+    <nav aria-label={rotulo} className="flex flex-col px-5 pt-2 md:grid md:grid-cols-2 md:gap-x-6">
       {opcoes.map((o) => (
         <Link
           key={o.href + o.rotulo}
