@@ -12,7 +12,8 @@ function chaveEmBytes(base64: string) {
 }
 
 const ehIphone = () => /iphone|ipad|ipod/i.test(navigator.userAgent);
-const instalado = () => window.matchMedia("(display-mode: standalone)").matches || (navigator as { standalone?: boolean }).standalone === true;
+const instalado = () =>
+  window.matchMedia("(display-mode: standalone)").matches || (navigator as { standalone?: boolean }).standalone === true;
 
 /** Liga ou desliga as notificações neste aparelho. No iPhone, só funciona com o app na tela de início. */
 export function AtivarPush() {
@@ -75,22 +76,38 @@ export function AtivarPush() {
   if (estado === "carregando" || estado === "sem-suporte") return null;
 
   const textos: Record<Exclude<Estado, "carregando" | "sem-suporte">, string> = {
-    instalar: "Para receber notificações no iPhone, adicione o app à tela de início (Compartilhar, Adicionar à Tela de Início) e abra por lá.",
+    instalar:
+      "Para receber notificações no iPhone, adicione o app à tela de início (Compartilhar, Adicionar à Tela de Início) e abra por lá.",
     bloqueado: "As notificações estão bloqueadas neste aparelho. Libere nas configurações do navegador para receber avisos.",
     desligado: "Receba um aviso no celular quando chegar tarefa, mensagem, reunião ou evento novo.",
     ligado: "Notificações ligadas neste aparelho.",
   };
 
   return (
-    <div className="mt-4 flex items-center gap-3 rounded-2xl bg-superficie p-4 ring-1 ring-borda">
-      <p className="flex-1 text-sm text-mutado">{textos[estado]}</p>
+    <div
+      className={`mt-4 flex items-center gap-3 rounded-2xl p-4 ${
+        // Enquanto falta ligar, o aviso chama atenção em verde-limão; ligado, fica discreto.
+        estado === "ligado" ? "bg-superficie ring-1 ring-borda" : "bg-[#A2C43A] text-[#0a0a0a] shadow-[0_8px_28px_rgba(162,196,58,0.35)]"
+      }`}
+    >
+      <p className={`flex-1 text-sm ${estado === "ligado" ? "text-mutado" : "font-medium"}`}>{textos[estado]}</p>
       {estado === "desligado" ? (
-        <button type="button" onClick={ligar} disabled={ocupado} className="h-10 shrink-0 rounded-xl bg-roxo px-4 text-sm font-semibold disabled:opacity-60">
+        <button
+          type="button"
+          onClick={ligar}
+          disabled={ocupado}
+          className="h-10 shrink-0 rounded-xl bg-[#0a0a0a] px-4 text-sm font-semibold text-[#A2C43A] disabled:opacity-60"
+        >
           Ativar
         </button>
       ) : null}
       {estado === "ligado" ? (
-        <button type="button" onClick={desligar} disabled={ocupado} className="h-10 shrink-0 rounded-xl px-3 text-sm font-semibold text-mutado underline disabled:opacity-60">
+        <button
+          type="button"
+          onClick={desligar}
+          disabled={ocupado}
+          className="h-10 shrink-0 rounded-xl px-3 text-sm font-semibold text-mutado underline disabled:opacity-60"
+        >
           Desligar
         </button>
       ) : null}
