@@ -48,6 +48,7 @@ export default async function Menu() {
   opcoes.push(
     { rotulo: "Notificações", href: "/notificacoes", icone: <IconeAlerta className="size-5" />, detalhe: "O que chega no celular" },
     { rotulo: "Configurações", href: "/configuracoes", icone: <IconeAjustes />, detalhe: "Tema claro ou escuro" },
+    { rotulo: "Enviar sugestão", href: "/sugestoes", icone: <IconeMensagem className="size-5" />, detalhe: "Ideias para melhorar o app" },
     { rotulo: "Sobre o app", href: "/sobre", icone: <IconeInfo />, neutro: true },
   );
 

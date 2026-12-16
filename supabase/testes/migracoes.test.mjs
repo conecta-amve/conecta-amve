@@ -801,5 +801,43 @@ await teste("metas: painel por grupo para todos, só o Admin cadastra e lança o
   assert.equal(depois.length, 0);
 });
 
+await teste("sugestões: todos enviam e veem as próprias, só o Admin vê todas e muda a situação", async () => {
+  const [minha] = await como(
+    ids.pom,
+    () => linhas("insert into public.sugestoes (texto) values ('Modo offline na agenda') returning id, autor_id, situacao"),
+    { manter: true },
+  );
+  assert.equal(minha.autor_id, ids.pom);
+  assert.equal(minha.situacao, "nova");
+  await como(ids.coord, () => db.query("insert into public.sugestoes (texto) values ('Outra ideia')"), { manter: true });
+  // Ninguém envia em nome de outra pessoa nem já marcada como resolvida.
+  await falha(
+    () => como(ids.pom, () => db.query("insert into public.sugestoes (texto, autor_id) values ('Falsa', $1)", [ids.coord])),
+    /permission denied/,
+  );
+  await falha(
+    () => como(ids.pom, () => db.query("insert into public.sugestoes (texto, situacao) values ('Pronta', 'resolvida')")),
+    /permission denied/,
+  );
+  await falha(() => como(ids.pom, () => db.query("insert into public.sugestoes (texto) values ('  ')")), /check constraint/);
+  // Cada um vê só as próprias; o Admin vê todas.
+  assert.equal((await como(ids.pom, () => linhas("select id from public.sugestoes"))).length, 1);
+  assert.equal((await como(ids.coord, () => linhas("select id from public.sugestoes"))).length, 1);
+  assert.equal((await como(ids.admin, () => linhas("select id from public.sugestoes"))).length, 2);
+  // Só o Admin muda a situação e apaga.
+  await como(ids.pom, () => db.query("update public.sugestoes set situacao = 'resolvida' where id = $1", [minha.id]), { manter: true });
+  assert.equal((await linhas("select situacao from public.sugestoes where id = $1", [minha.id]))[0].situacao, "nova");
+  await falha(
+    () => como(ids.admin, () => db.query("update public.sugestoes set texto = 'mudado' where id = $1", [minha.id])),
+    /permission denied/,
+  );
+  await como(ids.admin, () => db.query("update public.sugestoes set situacao = 'lida' where id = $1", [minha.id]), { manter: true });
+  assert.equal((await como(ids.pom, () => linhas("select situacao from public.sugestoes where id = $1", [minha.id])))[0].situacao, "lida");
+  await como(ids.pom, () => db.query("delete from public.sugestoes where id = $1", [minha.id]), { manter: true });
+  assert.equal((await linhas("select id from public.sugestoes where id = $1", [minha.id])).length, 1);
+  await como(ids.admin, () => db.query("delete from public.sugestoes where id = $1", [minha.id]), { manter: true });
+  assert.equal((await linhas("select id from public.sugestoes where id = $1", [minha.id])).length, 0);
+});
+
 console.log(`\n${total - falhas} de ${total} testes passaram.`);
 if (falhas) process.exit(1);

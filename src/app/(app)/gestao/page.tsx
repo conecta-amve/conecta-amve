@@ -3,7 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { apagarEvento } from "@/app/(app)/agenda/actions";
-import { IconeAgenda, IconeConquista, IconeEquipe, IconeNoticia, IconeSeta, IconeTarefa } from "@/components/icones";
+import { IconeAgenda, IconeConquista, IconeEquipe, IconeMensagem, IconeNoticia, IconeSeta, IconeTarefa } from "@/components/icones";
 import { CAMPOS_AGENDA, formatarDia, formatarHora, inicioDeHoje, NOME_TIPO, type ItemAgenda } from "@/lib/eventos";
 import { carregarSessao } from "@/lib/sessao";
 import { criarClienteSupabase } from "@/lib/supabase/server";
@@ -22,9 +22,19 @@ export default async function Gestao() {
 
   // Admin vê tudo o que não é pessoal; coordenador, o que ele criou. Quem pode apagar a RLS decide.
   const supabase = await criarClienteSupabase();
-  let consulta = supabase.from("agenda").select(CAMPOS_AGENDA).neq("alcance", "pessoal").gte("inicio", inicioDeHoje()).order("inicio").limit(50);
+  let consulta = supabase
+    .from("agenda")
+    .select(CAMPOS_AGENDA)
+    .neq("alcance", "pessoal")
+    .gte("inicio", inicioDeHoje())
+    .order("inicio")
+    .limit(50);
   if (!sessao.ehAdmin) consulta = consulta.eq("criado_por", sessao.usuario);
   const { data: eventos } = await consulta.returns<ItemAgenda[]>();
+  // Sugestões novas: contadas na hora, só para o Admin.
+  const novas = sessao.ehAdmin
+    ? ((await supabase.from("sugestoes").select("id", { count: "exact", head: true }).eq("situacao", "nova")).count ?? 0)
+    : 0;
 
   const atalhos = [
     {
@@ -66,6 +76,12 @@ export default async function Gestao() {
             icone: <IconeConquista />,
           },
           {
+            href: "/gestao/sugestoes",
+            rotulo: "Sugestões",
+            detalhe: novas ? `${novas} ${novas === 1 ? "nova" : "novas"} para ler` : "Ideias de melhoria do app",
+            icone: <IconeMensagem className="size-5" />,
+          },
+          {
             href: "/gestao/metas",
             rotulo: "Metas 2027",
             detalhe: "Alvos por grupo e realizado das manuais",
@@ -78,11 +94,17 @@ export default async function Gestao() {
   return (
     <div className="px-5 pt-6">
       <h1 className="px-2 text-xl font-semibold">Gestão</h1>
-      <p className="px-2 pt-1 text-sm text-mutado">{sessao.ehAdmin ? "Você é Admin: vê os cadastros de todo o programa." : "Cadastros dos grupos que você coordena."}</p>
+      <p className="px-2 pt-1 text-sm text-mutado">
+        {sessao.ehAdmin ? "Você é Admin: vê os cadastros de todo o programa." : "Cadastros dos grupos que você coordena."}
+      </p>
 
       <nav aria-label="Cadastros" className="mt-4 flex flex-col">
         {atalhos.map((a) => (
-          <Link key={a.href} href={a.href} className="flex min-h-[64px] items-center gap-4 border-b border-linha px-2 text-[17px] font-medium">
+          <Link
+            key={a.href}
+            href={a.href}
+            className="flex min-h-[64px] items-center gap-4 border-b border-linha px-2 text-[17px] font-medium"
+          >
             <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-roxo">{a.icone}</span>
             <span className="flex flex-1 flex-col">
               {a.rotulo}
@@ -114,7 +136,10 @@ export default async function Gestao() {
                   </span>
                   <span className="font-medium">{e.titulo}</span>
                 </div>
-                <Link href={`/agenda/${e.id}/editar`} className="flex h-9 items-center rounded-lg border border-borda px-3 text-xs font-semibold">
+                <Link
+                  href={`/agenda/${e.id}/editar`}
+                  className="flex h-9 items-center rounded-lg border border-borda px-3 text-xs font-semibold"
+                >
                   Editar
                 </Link>
                 {/* Confirmação em dois toques, sem depender de JavaScript. */}
