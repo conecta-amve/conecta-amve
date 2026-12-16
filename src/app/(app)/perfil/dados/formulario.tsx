@@ -3,11 +3,11 @@
 import Link from "next/link";
 import { useActionState, useRef, useState } from "react";
 
+import { AjustarFoto } from "@/components/ajustar-foto";
 import { Avatar } from "@/components/avatar";
 import { BOTAO, CAMPO, ROTULO } from "@/components/estilos";
 import { HELICES } from "@/lib/embaixadores";
 import { IconeVoltar } from "@/components/icones";
-import { prepararImagem } from "@/lib/imagem";
 import { criarClienteNavegador } from "@/lib/supabase/cliente";
 import { salvarDados, salvarFoto, type ResultadoDados } from "./actions";
 
@@ -29,12 +29,13 @@ export function FormularioDados({ usuario, dados }: { usuario: string; dados: Da
   const [foto, setFoto] = useState(dados.foto);
   const [estadoFoto, setEstadoFoto] = useState<{ enviando?: boolean; erro?: string }>({});
   const entrada = useRef<HTMLInputElement>(null);
+  // Foto escolhida esperando o ajuste (arrastar e aproximar) antes de enviar.
+  const [ajustando, setAjustando] = useState<File | null>(null);
 
-  async function trocarFoto(arquivo: File | undefined) {
-    if (!arquivo) return;
+  async function enviarFoto(blob: Blob) {
+    setAjustando(null);
     setEstadoFoto({ enviando: true });
     try {
-      const blob = await prepararImagem(arquivo, 512, 512);
       const caminho = `${usuario}/foto-${Date.now()}.webp`;
       const { error } = await criarClienteNavegador().storage.from("avatares").upload(caminho, blob, { contentType: "image/webp" });
       if (error) throw error;
@@ -62,7 +63,11 @@ export function FormularioDados({ usuario, dados }: { usuario: string; dados: Da
           accept="image/*"
           className="sr-only"
           aria-label="Escolher foto"
-          onChange={(e) => trocarFoto(e.target.files?.[0])}
+          onChange={(e) => {
+            const arquivo = e.target.files?.[0];
+            if (arquivo) setAjustando(arquivo);
+            e.target.value = "";
+          }}
         />
         <button
           type="button"
@@ -72,6 +77,7 @@ export function FormularioDados({ usuario, dados }: { usuario: string; dados: Da
         >
           {estadoFoto.enviando ? "Enviando..." : foto ? "Trocar foto" : "Adicionar foto"}
         </button>
+        {ajustando ? <AjustarFoto arquivo={ajustando} onCancelar={() => setAjustando(null)} onConfirmar={enviarFoto} /> : null}
         {estadoFoto.erro ? (
           <p role="alert" className="text-sm text-erro">
             {estadoFoto.erro}
@@ -118,13 +124,30 @@ export function FormularioDados({ usuario, dados }: { usuario: string; dados: Da
         </label>
         <label className={ROTULO}>
           Instagram
-          <input name="instagram" maxLength={200} defaultValue={dados.instagram} placeholder="@seuperfil" autoCapitalize="none" className={CAMPO} />
+          <input
+            name="instagram"
+            maxLength={200}
+            defaultValue={dados.instagram}
+            placeholder="@seuperfil"
+            autoCapitalize="none"
+            className={CAMPO}
+          />
         </label>
         <label className={ROTULO}>
           LinkedIn
-          <input name="linkedin" inputMode="url" maxLength={200} defaultValue={dados.linkedin} placeholder="https://linkedin.com/in/seuperfil" autoCapitalize="none" className={CAMPO} />
+          <input
+            name="linkedin"
+            inputMode="url"
+            maxLength={200}
+            defaultValue={dados.linkedin}
+            placeholder="https://linkedin.com/in/seuperfil"
+            autoCapitalize="none"
+            className={CAMPO}
+          />
         </label>
-        <p className="text-xs text-mutado">E-mail, telefone e data de nascimento só aparecem para quem está nos seus grupos e para o Admin.</p>
+        <p className="text-xs text-mutado">
+          E-mail, telefone e data de nascimento só aparecem para quem está nos seus grupos e para o Admin.
+        </p>
         <button type="submit" disabled={enviando} className={BOTAO}>
           {enviando ? "Salvando..." : "Salvar"}
         </button>
