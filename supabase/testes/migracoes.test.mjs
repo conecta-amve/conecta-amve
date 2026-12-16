@@ -839,5 +839,18 @@ await teste("sugestões: todos enviam e veem as próprias, só o Admin vê todas
   assert.equal((await linhas("select id from public.sugestoes where id = $1", [minha.id])).length, 0);
 });
 
+await teste("textos do app: todos leem, só o Admin edita o Sobre o app", async () => {
+  const [sobre] = await como(ids.emb, () => linhas("select texto from public.textos_app where chave = 'sobre'"));
+  assert.match(sobre.texto, /Embaixadores/);
+  await como(ids.coord, () => db.query("update public.textos_app set texto = 'mudado' where chave = 'sobre'"), { manter: true });
+  assert.match((await linhas("select texto from public.textos_app where chave = 'sobre'"))[0].texto, /Embaixadores/);
+  await falha(
+    () => como(ids.admin, () => db.query("insert into public.textos_app (chave, texto) values ('outro', 'x')")),
+    /permission denied/,
+  );
+  await como(ids.admin, () => db.query("update public.textos_app set texto = '**Novo**' where chave = 'sobre'"), { manter: true });
+  assert.equal((await como(ids.pom, () => linhas("select texto from public.textos_app where chave = 'sobre'")))[0].texto, "**Novo**");
+});
+
 console.log(`\n${total - falhas} de ${total} testes passaram.`);
 if (falhas) process.exit(1);
