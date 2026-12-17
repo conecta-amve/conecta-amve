@@ -226,6 +226,10 @@ body {
 .abertura-l2 {
   animation-delay: 1.3s;
 }
+.abertura-parceiros {
+  opacity: 0;
+  animation: abertura-letras 0.5s ease-out 1.6s forwards;
+}
 @keyframes abertura-traco {
   to {
     stroke-dashoffset: 0;
