@@ -5,12 +5,12 @@ const CHAVE = "abertura-vista";
  * (sessionStorage) ou o aparelho pede menos movimento, esconde na hora; se não, some sozinha
  * ao fim. Assim o conteúdo nunca pisca antes da abertura.
  */
-const SCRIPT = `(function(){var e=document.getElementById('abertura');if(!e)return;try{if(sessionStorage.getItem('${CHAVE}')||matchMedia('(prefers-reduced-motion: reduce)').matches){e.style.display='none';return}sessionStorage.setItem('${CHAVE}','1')}catch(x){}var f=function(){e.style.opacity='0';setTimeout(function(){e.style.display='none'},500)};e.addEventListener('click',f);setTimeout(f,2600)})();`;
+const SCRIPT = `(function(){var e=document.getElementById('abertura');if(!e)return;try{if(sessionStorage.getItem('${CHAVE}')||matchMedia('(prefers-reduced-motion: reduce)').matches){e.style.display='none';return}sessionStorage.setItem('${CHAVE}','1')}catch(x){}var f=function(){e.style.opacity='0';setTimeout(function(){e.style.display='none'},500)};e.addEventListener('click',f);setTimeout(f,3000)})();`;
 
 /**
  * Animação de abertura: fundo roxo escuro e o logo no tamanho final. O "n" se desenha num traço
  * contínuo, já no lugar dele dentro do logo (verde, turquesa, coral e o arco branco), e depois as
- * outras letras de "conecta amve" aparecem em volta.
+ * outras letras de "conecta amve" aparecem em volta. Por fim, os logos do CIB e do Gene.
  */
 export function Abertura() {
   return (
@@ -18,7 +18,7 @@ export function Abertura() {
       id="abertura"
       aria-hidden="true"
       suppressHydrationWarning
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-[#3a0052] transition-opacity duration-500"
+      className="fixed inset-0 z-[100] flex flex-col items-center justify-center gap-10 bg-[#3a0052] transition-opacity duration-500"
     >
       <svg viewBox="0 0 360 139" className="w-72 max-w-[80vw]">
         <g fill="none" strokeWidth={10.29} strokeMiterlimit={10}>
@@ -47,6 +47,8 @@ export function Abertura() {
           <path d="M226.55,82.84c4.1,4.51,6.16,10.7,6.16,18.56,0,1.21-.03,2.14-.09,2.77h-32.6c.75,2.66,2.05,4.7,3.9,6.11,1.85,1.42,4.1,2.12,6.76,2.12,2.02,0,3.97-.4,5.85-1.21,1.88-.81,3.6-1.99,5.16-3.56l8.06,8.06c-2.43,2.72-5.36,4.78-8.8,6.2-3.44,1.42-7.33,2.12-11.66,2.12-5.03,0-9.42-.98-13.18-2.95-3.76-1.96-6.63-4.74-8.63-8.32-1.99-3.58-2.99-7.75-2.99-12.49s1.01-9.03,3.03-12.7c2.02-3.67,4.88-6.5,8.58-8.5,3.7-1.99,7.98-2.99,12.83-2.99,7.63,0,13.5,2.25,17.6,6.76ZM217.7,95.93c0-2.72-.8-4.9-2.38-6.55-1.59-1.65-3.69-2.47-6.29-2.47-2.43,0-4.47.81-6.11,2.43-1.65,1.62-2.73,3.82-3.25,6.59h18.04Z" />
         </g>
       </svg>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/cib-gene.svg" alt="" className="abertura-parceiros w-56 max-w-[65vw]" />
       <script dangerouslySetInnerHTML={{ __html: SCRIPT }} />
     </div>
   );
