@@ -14,6 +14,16 @@ const Contexto = createContext<Contagem>({ alertas: 0, mensagens: 0 });
 /** Quantos alertas e conversas não lidas a pessoa tem. Usado pelas bolinhas rosa. */
 export const useNaoLidos = () => useContext(Contexto);
 
+/** Põe o total no ícone do app e guarda para o service worker continuar a conta (ver public/sw.js). */
+async function mostrarNoIcone(total: number) {
+  if (!("setAppBadge" in navigator)) return;
+  if ("caches" in window) {
+    const cache = await caches.open("contador-avisos");
+    await cache.put("/contador-avisos", new Response(String(total)));
+  }
+  await (total ? navigator.setAppBadge(total) : navigator.clearAppBadge());
+}
+
 /**
  * Mantém as bolinhas rosa certas sem recarregar a página.
  *
@@ -35,6 +45,12 @@ export function NaoLidos({ usuario, inicial, children }: { usuario: string; inic
     if (a.error || m.error) return;
     setContagem({ alertas: a.count ?? 0, mensagens: m.count ?? 0 });
   }, []);
+
+  // Número no ícone: os alertas não lidos (mensagem nova também vira alerta, então somar
+  // as conversas contaria duas vezes). Se o aparelho não deixar, segue sem.
+  useEffect(() => {
+    mostrarNoIcone(contagem.alertas).catch(() => {});
+  }, [contagem]);
 
   // Troca de tela: abrir a conversa ou o alerta apaga a bolinha. Espera a página marcar como lido.
   useEffect(() => {
