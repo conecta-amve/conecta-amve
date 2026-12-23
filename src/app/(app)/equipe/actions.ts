@@ -73,7 +73,7 @@ export async function gerarNovaSenha(_anterior: Resultado, formData: FormData): 
   const nome = String(formData.get("nome") ?? "");
   const supabase = await criarClienteSupabase();
   const { data: pode } = await supabase.rpc("posso_redefinir_senha", { usuario });
-  if (!pode) return { erro: "Você não pode gerar senha para essa pessoa." };
+  if (!pode) return { erro: "Você não pode gerar senha para essa pessoa. Peça ao Admin." };
 
   const admin = criarClienteAdmin();
   const senha = gerarSenhaTemporaria();
