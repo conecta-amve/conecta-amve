@@ -25,6 +25,10 @@ await db.exec(`
   grant usage on schema auth to anon, authenticated;
   grant execute on function auth.uid() to anon, authenticated;
   grant usage on schema public to anon, authenticated, service_role;
+  -- O Supabase dá tudo a esses papéis em cada objeto novo do schema public; o teste imita isso.
+  alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
+  alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
+  alter default privileges in schema public grant execute on functions to anon, authenticated, service_role;
 `);
 
 for (const arquivo of readdirSync(PASTA).filter((a) => a.endsWith(".sql")).sort()) {
@@ -396,6 +400,8 @@ await teste("só o Admin inativa pessoas, e nunca a si mesmo", async () => {
   await falha(() => como(ids.emb, () => db.query("update public.perfis set ativo = false where id = $1", [ids.emb])), /permission denied/);
   await como(ids.admin, () => db.query("select public.definir_ativo($1, false)", [ids.pom]), { manter: true });
   assert.equal((await linhas("select ativo from public.perfis where id = $1", [ids.pom]))[0].ativo, false);
+  // Volta a ficar ativa: os próximos testes usam esta pessoa.
+  await como(ids.admin, () => db.query("select public.definir_ativo($1, true)", [ids.pom]), { manter: true });
 });
 
 // ---------------------------------------------------------------------------
@@ -596,7 +602,7 @@ await teste("alerta é de quem recebe: ninguém cria, lê ou marca o de outro", 
 });
 
 await teste("assinatura de push fica com quem entrou por último no aparelho", async () => {
-  const salvar = (quem) => como(quem, () => db.query("select public.salvar_push('https://push.exemplo/abc', 'p', 'a')"), { manter: true });
+  const salvar = (quem) => como(quem, () => db.query("select public.salvar_push('https://web.push.apple.com/abc', 'p', 'a')"), { manter: true });
   await salvar(ids.emb);
   await salvar(ids.pom);
   assert.equal((await como(ids.emb, () => linhas("select id from public.push_assinaturas"))).length, 0);
@@ -752,7 +758,7 @@ await teste("formatos de evento: só o Admin cadastra, todos leem, quem edita o 
 });
 
 await teste("programa 2027: todos leem, só o Admin cadastra, edita e apaga", async () => {
-  const objetivos = await como(ids.emb, () => linhas("select titulo from public.programa_itens where secao = 'objetivo' order by ordem"));
+  const objetivos = await como(ids.pom, () => linhas("select titulo from public.programa_itens where secao = 'objetivo' order by ordem"));
   assert.equal(objetivos.length, 5);
   assert.equal(objetivos[0].titulo, "Gerar valor aos embaixadores");
   await falha(() => como(ids.coord, () => db.query("insert into public.programa_itens (secao, titulo) values ('frente', 'Frente do coord')")), /row-level security/);
@@ -840,7 +846,7 @@ await teste("sugestões: todos enviam e veem as próprias, só o Admin vê todas
 });
 
 await teste("textos do app: todos leem, só o Admin edita o Sobre o app", async () => {
-  const [sobre] = await como(ids.emb, () => linhas("select texto from public.textos_app where chave = 'sobre'"));
+  const [sobre] = await como(ids.pom, () => linhas("select texto from public.textos_app where chave = 'sobre'"));
   assert.match(sobre.texto, /Embaixadores/);
   await como(ids.coord, () => db.query("update public.textos_app set texto = 'mudado' where chave = 'sobre'"), { manter: true });
   assert.match((await linhas("select texto from public.textos_app where chave = 'sobre'"))[0].texto, /Embaixadores/);
@@ -850,6 +856,74 @@ await teste("textos do app: todos leem, só o Admin edita o Sobre o app", async 
   );
   await como(ids.admin, () => db.query("update public.textos_app set texto = '**Novo**' where chave = 'sobre'"), { manter: true });
   assert.equal((await como(ids.pom, () => linhas("select texto from public.textos_app where chave = 'sobre'")))[0].texto, "**Novo**");
+});
+
+// ---------------------------------------------------------------------------
+// Reforço de acesso (varredura de 2026-12-23)
+// ---------------------------------------------------------------------------
+
+await teste("senha nova: coordenador não alcança quem também está em outro grupo", async () => {
+  await db.query("insert into public.convites (email, nome, papel, grupo_id) values ('dois@teste.local', 'Dois', 'embaixador', $1)", [ids.pomerode]);
+  const dois = await criarConta("dois@teste.local");
+  const pode = async () => (await linhas("select public.posso_redefinir_senha($1) as ok", [dois]))[0].ok;
+  await como(ids.coord, async () => {
+    assert.equal(await pode(), false);
+    await db.query("insert into public.membros_grupo (grupo_id, usuario_id, papel) values ($1, $2, 'embaixador')", [ids.gaspar, dois]);
+    assert.equal(await pode(), false, "incluir a pessoa no grupo não pode dar a senha dela");
+  });
+  assert.equal(await como(ids.admin, pode), true);
+});
+
+await teste("pessoa inativa não lê nem grava nada, só a própria linha de perfil", async () => {
+  await db.query("insert into public.convites (email, nome, papel) values ('exadmin@teste.local', 'Ex', 'admin')");
+  const ex = await criarConta("exadmin@teste.local");
+  assert.ok((await como(ex, () => linhas("select usuario_id from public.perfis_contato"))).length > 1);
+  await como(ids.admin, () => db.query("select public.definir_ativo($1, false)", [ex]), { manter: true });
+  const perfis = await como(ex, () => linhas("select id, ativo from public.perfis"));
+  assert.deepEqual(perfis, [{ id: ex, ativo: false }]);
+  for (const t of ["perfis_contato", "grupos", "membros_grupo", "eventos", "publicacoes", "tarefas", "metas", "textos_app", "sugestoes"]) {
+    assert.equal((await como(ex, () => linhas(`select 1 from public.${t}`))).length, 0, t);
+  }
+  await falha(() => como(ex, () => db.query("select public.definir_admin($1, true)", [ids.pom])), /Só o Admin/);
+  await falha(() => como(ex, () => db.query("insert into public.sugestoes (texto) values ('ainda aqui')")), /row-level security/);
+});
+
+await teste("toda tabela tem RLS, trava de conta ativa e nada para anon", async () => {
+  const tabelas = await linhas(`
+    select c.relname as nome, c.relrowsecurity as rls,
+      exists (select 1 from pg_policies p where p.schemaname = 'public' and p.tablename = c.relname and p.permissive = 'RESTRICTIVE') as trava,
+      has_any_column_privilege('anon', c.oid, 'select, insert, update') or has_table_privilege('anon', c.oid, 'delete, truncate') as anon,
+      has_table_privilege('authenticated', c.oid, 'truncate, trigger, references') as sobra
+    from pg_class c where c.relnamespace = 'public'::regnamespace and c.relkind = 'r'`);
+  assert.ok(tabelas.length > 20);
+  for (const t of tabelas) assert.deepEqual(t, { nome: t.nome, rls: true, trava: true, anon: false, sobra: false });
+  // Tabela criada agora nasce sem permissão para ninguém da API.
+  await db.exec("begin; create table public.nova (id int)");
+  const [nova] = await linhas("select has_table_privilege('authenticated', 'public.nova', 'select') as a, has_table_privilege('anon', 'public.nova', 'select') as b");
+  await db.exec("rollback");
+  assert.deepEqual(nova, { a: false, b: false });
+});
+
+await teste("push só para os serviços dos navegadores", async () => {
+  const salvar = (url) => como(ids.pom, () => db.query("select public.salvar_push($1, 'p', 'a')", [url]));
+  for (const url of [
+    "https://fcm.googleapis.com/fcm/send/x",
+    "https://web.push.apple.com/x",
+    "https://updates.push.services.mozilla.com/wpush/v2/x",
+    "https://wns2-bl2p.notify.windows.com/w/?token=x",
+  ]) await salvar(url);
+  for (const url of ["https://exemplo.com/x", "https://169.254.169.254/x", "https://web.push.apple.com.exemplo.com/x", "https://exemplo.com/web.push.apple.com/", "https://web.push.apple.com@exemplo.com/"]) {
+    await falha(() => salvar(url), /push inválido/);
+  }
+});
+
+await teste("foto e redes: só endereço do Storage e dos domínios certos", async () => {
+  const mudar = (coluna, valor) => como(ids.pom, () => db.query(`update public.perfis set ${coluna} = $1 where id = $2`, [valor, ids.pom]));
+  await mudar("foto_url", "https://abc.supabase.co/storage/v1/object/public/avatares/x/foto-1.webp");
+  await falha(() => mudar("foto_url", "https://exemplo.com/rastreio.png"), /perfis_foto_do_storage/);
+  await falha(() => mudar("instagram", "https://instagram.com.exemplo.com/x"), /perfis_instagram_dominio/);
+  await falha(() => mudar("linkedin", "https://exemplo.com/linkedin.com"), /perfis_linkedin_dominio/);
+  await mudar("linkedin", "https://www.linkedin.com/in/emb");
 });
 
 console.log(`\n${total - falhas} de ${total} testes passaram.`);

@@ -12,3 +12,4 @@
 | 2026-12-14 | Remetente dos e-mails: conectaamve@institutogene.org.br | Proposto por Junior; falta o acesso SMTP ou DNS |
 | 2026-12-14 | Hospedagem na Vercel Hobby (conta pessoal), repositório público | Custo zero para começar; o código não tem segredos e os dados são protegidos pela RLS. Migrar para o Pro se o app virar oficial do Instituto |
 | 2026-12-14 | SMTP pelo Brevo, remetente conectaamve@institutogene.org.br | A Microsoft desliga o SMTP com senha no fim de 2026 |
+| 2026-12-23 | Coordenador só gera senha para quem está apenas nos grupos que ele coordena; os demais pedem ao Admin | A senha dá acesso à conta inteira, não só ao grupo |

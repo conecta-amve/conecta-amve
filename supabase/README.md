@@ -8,10 +8,12 @@ Projeto `conecta-amve` (região São Paulo). Cada mudança no banco vira uma mig
 | --- | --- |
 | `20261214150000_base_pessoas_grupos_convites.sql` | Perfis, contato, grupos, membros com papel por grupo (um coordenador por grupo), convites, funções de acesso no schema `privado`, gatilho que só aceita conta nova com convite, `definir_admin` e RLS |
 | `20261214170000_senha_temporaria.sql` | `perfis.senha_temporaria` (só o servidor muda) e `posso_redefinir_senha(usuario)`: Admin para qualquer um; coordenador para embaixadores do seu grupo |
+| `20261223120000_reforco_acesso.sql` | Coordenador só gera senha para quem está apenas nos grupos dele; pessoa inativa deixa de ler e gravar nas tabelas também pela API; permissões explícitas em todas as tabelas; push e endereços conferidos no banco |
 
 ## Regras
 
-- Toda tabela nova traz RLS e `grant` explícito para `authenticated`. O `anon` não lê nada.
+- Toda tabela nova traz RLS e `grant` explícito para `authenticated`. O `anon` não lê nada. Nada é concedido automaticamente a objeto novo.
+- Toda tabela nova traz também a política restritiva `so_conta_ativa` (o teste cobra).
 - A API do Supabase usa `pg_safeupdate`: `UPDATE` e `DELETE` sempre com `WHERE`.
 - Migração nova entra com teste novo em `supabase/testes/migracoes.test.mjs` (`npm run test:db`, PGlite, sem Docker).
 
